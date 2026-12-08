@@ -20,8 +20,14 @@ more than cleverness.
 
 - Never read, print, or log the contents of `.env` or any API key.
 - Never edit files under `eval/` that hold questions or expected answers, and never change the
-  `sha256` in `data/source.json`. If a test or eval fails, fix the code or report the failure.
-  Changing the answer key to make a run pass invalidates the whole evaluation.
+  `sha256` in `data/source.json`, to make a test or eval pass. If a test or eval fails, fix the
+  code or report the failure. Changing the answer key to make a run pass invalidates the whole
+  evaluation.
+- The pinned source changes only when the owner asks for a new source or edition. Do it in its own
+  commit, and replace the eval sets with new drafts written for that source in the same piece of
+  work. Record the change in `docs/build-log/` and `DECISIONS.md`.
+- Document every milestone in `docs/build-log/`: the plan before starting, then what was done,
+  why, how, and what was learned.
 - Do not add dependencies without asking first.
 - Commit in small logical steps with clear messages and push to `origin main` on GitHub. Do not
   add Claude attribution to commits (no Co-Authored-By or "Generated with" lines). Never commit
