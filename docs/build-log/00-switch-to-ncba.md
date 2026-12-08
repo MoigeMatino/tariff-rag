@@ -168,15 +168,15 @@ work on. A score threshold still cannot separate fallback questions from answera
 2. **Check what a search result really is.** The first NCBA poster found was NCBA *Tanzania*'s.
    The owner caught it. File names and titles are not enough; read the document's own country,
    edition code and regulator line.
-3. **Layout heuristics need both directions of evidence.** One poster puts the value beside the
-   first line of a wrapped label, another beside the last. The rule that worked: look at how the
+3. **Layout heuristics need both directions of evidence.** On this one poster, some rows put the
+   value beside the first line of a wrapped label and others beside the last. The rule that worked: look at how the
    line *ends* ("negotiated and", "Discounting/" continue; "Fees" does not).
 4. **Measure the tool honestly.** The first extraction report counted 12 corrections, because a
    renamed column header made 10 unchanged rows look corrected. Separating "header fixed" from
    "row corrected" gave the true number, 3. The 99% is also stated with its catch: the rules were
    tuned on this poster.
 5. **Validation catches small mistakes early.** The schema rejected two hand-written regions that
-   ran 0.5 points past the page edge (1191 vs 1190.55 wide; 1684 vs 1683.78 tall).
+   ran less than half a point past the page edge (1191 vs 1190.55 wide; 1684 vs 1683.78 tall).
 6. **Hard-coded assumptions hide in reports.** The retrieval report still said "poster column 1
    only" from the Co-op days; it now reads the source's title and edition from `data/source.json`.
 7. **Do not write numbers from memory.** A README draft said the transcript was "about 15,000
