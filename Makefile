@@ -1,4 +1,4 @@
-.PHONY: install lint test verify-source inspect crosscheck eval-retrieval check
+.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval check
 
 install:
 	uv sync
@@ -15,6 +15,12 @@ verify-source:
 
 inspect: verify-source
 	uv run python scripts/inspect_pdf.py
+
+extract: verify-source
+	uv run python scripts/extract_transcript.py
+
+extraction-report:
+	uv run python scripts/extraction_report.py
 
 crosscheck: verify-source
 	uv run python scripts/crosscheck_transcript.py
