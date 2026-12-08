@@ -27,7 +27,8 @@ the repo; it is downloaded from the bank's site.
 
 ## 003. Do not trust the PDF text layer as the source of truth
 
-Status: accepted (finding). The ingestion approach that follows from it is proposed in 004.
+Status: accepted for the Co-op edition (finding). Superseded for NCBA by 007: the NCBA text layer
+is healthy. The ingestion approach that follows from it is proposed in 004.
 
 The guide is a single A2 poster exported from Adobe Illustrator. `make inspect` shows:
 
@@ -46,7 +47,8 @@ poster and miss sections everybody can see. The ground truth must come from what
 
 ## 004. Ingest from a checked transcription of the rendered poster
 
-Status: accepted
+Status: accepted. The principle (a checked transcript is the source of truth) still holds; for
+NCBA the transcript is drafted by the extractor in 007 instead of typed by hand.
 
 Follows from 003. The text layer cannot be the source of truth, so the poster is transcribed from
 rendered crops into `data/transcript/tariff_guide.json`, one section per table with its region on
@@ -76,7 +78,8 @@ Chunk ids are `<section>-<nn>` so they stay stable for citations and eval result
 
 ## 006. Vector retrieval with bge-small through fastembed; no score threshold for fallback
 
-Status: accepted
+Status: accepted. The numbers below are from the Co-op edition; NCBA results are in 007 and the
+conclusions held.
 
 Embeddings come from BAAI/bge-small-en-v1.5 (384 dimensions), run locally on CPU by `fastembed`
 through ONNX Runtime. It needs no API key and no torch. Rejected: sentence-transformers (same
@@ -105,3 +108,39 @@ poster wording and helped on customer wording.
 Fallback will not use a retrieval score threshold. For every retriever, the highest-scoring
 fallback question scored above the lowest-scoring answerable one (vector 0.707 vs 0.578, BM25
 8.156 vs 2.416). Whether the answer is present is decided after retrieval instead.
+
+## 007. Switch to NCBA Bank Kenya; draft the transcript by line position, correct by hand
+
+Status: accepted
+
+The owner chose to replace Co-op Bank's guide with NCBA Bank Kenya's (edition NCBA TARIFF/05/26,
+an A3 poster made in Adobe Illustrator on 2026-05-08). The Co-op source, transcript and eval sets
+were replaced in one commit and remain in git history. Details: `docs/build-log/00-switch-to-ncba.md`.
+
+Evidence from `make inspect`: no glyph is drawn twice, no line is garbled, and every probe is found
+by every extractor. Unlike Co-op (003), the text layer is trustworthy in content. It is not usable
+in order: plain extraction lists a block's labels, then its values.
+
+Chosen: rebuild rows from line positions (`src/tariff_rag/extraction.py`), then correct the draft
+by eye against the rendered poster. The draft (`extracted.json`) and the corrected transcript
+(`tariff_guide.json`) are both committed, so every correction is visible and countable. Of 245
+extracted rows, 242 survived review unchanged; 3 rows and one table header were corrected. The
+rule set was adjusted twice while looking at this poster, so that rate is not a forecast for other
+banks' guides.
+
+Rejected: typing the whole poster by hand (004's approach). At about 270 rows it is slow and
+error-prone, and it would not move the project toward letting a bank upload its own guide, a
+future feature the owner wants. Rejected: plain text extraction, which loses the pairing of labels
+and values. Rejected for now: asking a vision model to read the poster, which adds cost and a
+second source of errors when the text layer is already correct.
+
+Hand-transcribed: the three account-comparison grids and the footer, which the extractor leaves
+alone (regions listed in `data/source.json`). Grids are stored one row per account rather than one
+row per feature, so each row reads as a complete account ("Account: WISER A/C | ... | Special
+Criteria: Persons Above 55 years") and an account's features stay in one chunk.
+
+Retrieval on NCBA (draft keys, 55 chunks), hit@1 / hit@3: poster-worded BM25 0.90 / 1.00, vector
+0.90 / 0.90; customer-worded BM25 0.33 / 0.40, vector 0.47 / 0.67. Vector stays the default (006).
+A score threshold still cannot detect fallback questions (vector: fallback up to 0.731, answerable
+down to 0.720). Customer-worded retrieval is much weaker than on Co-op's 11 chunks, which makes
+hybrid search and the full-context baseline worth testing in later milestones.

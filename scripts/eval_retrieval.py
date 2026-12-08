@@ -74,6 +74,7 @@ def ranking_report(title, questions, retrievers, chunks) -> list[str]:
 
 
 def main() -> None:
+    source = json.loads((ROOT / "data" / "source.json").read_text())
     eval_set = json.loads((ROOT / "eval" / "questions.json").read_text())
     customer_set = json.loads((ROOT / "eval" / "customer_questions.json").read_text())
     answerable = [q for q in eval_set["questions"] if q["type"] == "answerable"]
@@ -98,8 +99,9 @@ def main() -> None:
         "",
         f"Answer key status: **{', '.join(sorted(statuses))}**. Scores are provisional until the "
         "owner has checked the expected answers.",
-        f"Corpus: {n} chunks from {len({c.section_id for c in chunks})} sections "
-        "(poster column 1 only). A hit is any chunk from the question's expected section.",
+        f"Source: {source['title']}, edition {source.get('edition', source['captured_as_of'])}.",
+        f"Corpus: {n} chunks from {len({c.section_id for c in chunks})} sections. "
+        "A hit is any chunk from the question's expected section.",
         "",
     ]
     lines += ranking_report(
