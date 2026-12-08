@@ -76,11 +76,10 @@ def test_chunk_ids_are_stable_and_unique():
     assert len(first) == len(set(first))
 
 
-def test_agency_pesalink_bands_share_a_chunk():
-    agency = chunk_section(load_transcript().section("agency-banking"))
-    pesalink = [c for c in agency if "Pesalink" in c.text]
-    assert len(pesalink) == 1
-    assert "0-1,000" in pesalink[0].text and "Above 1,000" in pesalink[0].text
+def test_mobile_money_bands_share_a_chunk():
+    chunks = chunk_section(load_transcript().section("mobile-money-charges"))
+    assert len(chunks) == 1
+    assert "Amount: 1 - 100" in chunks[0].text and "Amount: 20,001- 150,000" in chunks[0].text
 
 
 def test_long_rows_force_a_split_even_under_the_row_limit():

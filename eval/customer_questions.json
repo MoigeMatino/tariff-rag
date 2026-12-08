@@ -1,8 +1,8 @@
 {
   "status": "draft",
-  "edition_sha256": "0458c6257367f632fafcdc1e2187b172c26c131e9bffcb0d5bed48323497c759",
+  "edition_sha256": "3f1aae8f04ba5ea023dc1ce1b6e64935e557d56113cc08d3d92f06423fd2aff2",
   "notes": [
-    "DRAFT. Customer-phrased questions: each describes the need without the poster's own terms, to test retrieval on paraphrase. Expected answers must be checked by the owner before any score is reported.",
+    "DRAFT. Customer-phrased questions: each describes the need without the poster's own terms, to test retrieval on paraphrase. Drafted by Claude; expected answers must be checked by the owner before any score is reported.",
     "avoids lists the poster terms the question deliberately does not use.",
     "Questions where two sections hold different correct answers were left out, because each question is scored against one expected section.",
     "Same fields and scoring rules as eval/questions.json."
@@ -11,164 +11,238 @@
     {
       "id": "c01",
       "type": "answerable",
-      "question": "How much does it cost to send money to another bank through an agent?",
-      "avoids": ["Pesalink", "Transactions"],
-      "expected_answer": "Ksh.20 for amounts above Ksh 1,000; free (Ksh.0) for 0-1,000. Agency charges do not include excise duty.",
-      "expected_values": ["Ksh.20"],
-      "expected_section": "agency-banking",
+      "question": "How much do I pay to take cash out of an NCBA cash machine with my bank card?",
+      "avoids": [
+        "ATM",
+        "debit card"
+      ],
+      "expected_answer": "KES. 30 at NCBA's own ATMs.",
+      "expected_values": [
+        "KES. 30"
+      ],
+      "expected_section": "debit-cards",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c02",
       "type": "answerable",
-      "question": "I want to take out 8,000 bob at a shop that does Co-op banking. What will they charge me?",
-      "avoids": ["agent", "agency", "cash withdrawals"],
-      "expected_answer": "Ksh.70 (band 5,001-10,000).",
-      "expected_values": ["Ksh.70"],
-      "expected_section": "agency-banking",
+      "question": "How much does it cost per year to keep my valuables in the bank's biggest box?",
+      "avoids": [
+        "safe deposit",
+        "locker",
+        "rental"
+      ],
+      "expected_answer": "KES. 5,800 a year for an extra large locker.",
+      "expected_values": [
+        "KES. 5,800"
+      ],
+      "expected_section": "safe-deposit-locker",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c03",
       "type": "answerable",
-      "question": "How much will I pay to check how much money I have left when I'm at an agent?",
-      "avoids": ["balance inquiry"],
-      "expected_answer": "Ksh.10.",
-      "expected_values": ["Ksh.10"],
-      "expected_section": "agency-banking",
+      "question": "If I ask for a new cheque book with 100 pages, what do I pay?",
+      "avoids": [
+        "leaves",
+        "Large"
+      ],
+      "expected_answer": "KES. 1,350.",
+      "expected_values": [
+        "KES. 1,350"
+      ],
+      "expected_section": "cheque-book",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c04",
       "type": "answerable",
-      "question": "Does it cost anything to put cash into my account at an agent?",
-      "avoids": ["cash deposits", "payments"],
-      "expected_answer": "No. Cash deposits at an agent are free for all amounts.",
-      "expected_values": ["Free"],
-      "expected_section": "agency-banking",
+      "question": "Is there a fee to check how much is left on my prepaid travel card while I'm abroad?",
+      "avoids": [
+        "enquiry",
+        "International"
+      ],
+      "expected_answer": "Yes: KES. 50/ USD 0.7500/ 0.75 EURO per balance enquiry outside Kenya.",
+      "expected_values": [
+        "KES. 50/ USD 0.7500/ 0.75 EURO"
+      ],
+      "expected_section": "pre-paid-cards",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c05",
       "type": "answerable",
-      "question": "What does an agent charge me to pay my electricity bill?",
-      "avoids": ["utility payment", "KPLC", "postpaid"],
-      "expected_answer": "Ksh.50 (utility payment, KPLC postpaid).",
-      "expected_values": ["Ksh.50"],
-      "expected_section": "agency-banking",
+      "question": "I'm 60 years old. Which current account is meant for people my age?",
+      "avoids": [
+        "Above 55",
+        "Persons"
+      ],
+      "expected_answer": "The WISER A/C, for persons above 55 years.",
+      "expected_values": [
+        "WISER A/C"
+      ],
+      "expected_section": "personal-current-accounts",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c06",
       "type": "answerable",
-      "question": "My Platinum credit card got lost. How much do I pay to get a new one?",
-      "avoids": ["card replacement fees"],
-      "expected_answer": "Ksh.1000 for a Platinum card replacement, per occurrence.",
-      "expected_values": ["Ksh.1000"],
-      "expected_section": "card-fees",
+      "question": "I'm Kenyan but I live in the UK. Is there a current account for people like me?",
+      "avoids": [
+        "residing",
+        "abroad",
+        "Homeward"
+      ],
+      "expected_answer": "The HOMEWARD A/C, for Kenyans residing abroad.",
+      "expected_values": [
+        "HOMEWARD A/C"
+      ],
+      "expected_section": "personal-current-accounts",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c07",
       "type": "answerable",
-      "question": "Is there a penalty if I spend more than my credit card allows?",
-      "avoids": ["over limit fees"],
-      "expected_answer": "Yes. An over limit fee of Ksh.1000 per occurrence.",
-      "expected_values": ["Ksh.1000"],
-      "expected_section": "card-fees",
+      "question": "What's the penalty if I pay my credit card bill after the due date?",
+      "avoids": [
+        "Late payment"
+      ],
+      "expected_answer": "5%, minimum 100.",
+      "expected_values": [
+        "5% min 100"
+      ],
+      "expected_section": "all-credit-cards",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c08",
       "type": "answerable",
-      "question": "If I only pay part of my credit card bill, how much extra do I pay on what is left?",
-      "avoids": ["interest rate", "revolved balance"],
-      "expected_answer": "3.5% of the revolved (unpaid) balance per month.",
-      "expected_values": ["3.5%"],
-      "expected_section": "card-fees",
+      "question": "How much does it cost to get money out of my credit card as cash?",
+      "avoids": [
+        "Cash Advance"
+      ],
+      "expected_answer": "6%, minimum KES. 200.",
+      "expected_values": [
+        "6% min KES. 200"
+      ],
+      "expected_section": "all-credit-cards",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c09",
       "type": "answerable",
-      "question": "What does it cost to get cash out using my credit card?",
-      "avoids": ["cash advance fee"],
-      "expected_answer": "A cash advance fee of 6% of the amount accessed, per occurrence. Deliberately hard: agency cash withdrawal rows are a tempting wrong match.",
-      "expected_values": ["6%"],
-      "expected_section": "card-fees",
+      "question": "What happens if I break my fixed deposit before it matures?",
+      "avoids": [
+        "Term Deposit",
+        "liquidation",
+        "maturity"
+      ],
+      "expected_answer": "The total interest is forfeited.",
+      "expected_values": [
+        "Total interest is forfeited"
+      ],
+      "expected_section": "deposits-treasury-services",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c10",
       "type": "answerable",
-      "question": "Do I pay for text message notifications on my credit card?",
-      "avoids": ["SMS alerts"],
-      "expected_answer": "No. SMS alerts are free.",
-      "expected_values": ["FREE"],
-      "expected_section": "card-fees",
+      "question": "How much does the bank charge me to receive money sent from another country?",
+      "avoids": [
+        "Incoming",
+        "International"
+      ],
+      "expected_answer": "KES. 750.",
+      "expected_values": [
+        "KES. 750"
+      ],
+      "expected_section": "funds-transfer-incoming",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c11",
       "type": "answerable",
-      "question": "How much money do I need to start a dollar account?",
-      "avoids": ["opening balance", "USD", "foreign currency"],
-      "expected_answer": "USD 10, for both current and savings accounts.",
-      "expected_values": ["USD 10"],
-      "expected_section": "foreign-currency-accounts",
+      "question": "I forgot my mobile banking PIN. Is there a fee to get a new one?",
+      "avoids": [
+        "PIN Reset"
+      ],
+      "expected_answer": "Yes, KES. 15.",
+      "expected_values": [
+        "KES. 15"
+      ],
+      "expected_section": "mobile-banking-services",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c12",
       "type": "answerable",
-      "question": "Will I be charged for shutting down my euro savings account?",
-      "avoids": ["account closure", "EUR"],
-      "expected_answer": "Yes, EUR 5.",
-      "expected_values": ["EUR 5"],
-      "expected_section": "foreign-currency-accounts",
+      "question": "What's the yearly cost of holding the top-tier Infinite credit card?",
+      "avoids": [
+        "Annual fee"
+      ],
+      "expected_answer": "KES. 10,000/ USD 100.",
+      "expected_values": [
+        "KES. 10,000/ USD 100"
+      ],
+      "expected_section": "infinite-credit-cards",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c13",
       "type": "answerable",
-      "question": "I wrote a cheque from my dollar current account by mistake. How much to cancel it before it is paid?",
-      "avoids": ["stop payments", "USD"],
-      "expected_answer": "USD 4 (stop payment on a USD current account).",
-      "expected_values": ["USD 4"],
-      "expected_section": "foreign-currency-accounts",
+      "question": "Does it cost anything to have the bank pay someone from my account automatically every month?",
+      "avoids": [
+        "Standing",
+        "Set-up"
+      ],
+      "expected_answer": "Setting it up manually costs KES. 365; online set-up is Nil. Each payment is processed at KES. 200.",
+      "expected_values": [
+        "KES. 365",
+        "Nil"
+      ],
+      "expected_section": "standing-instructions",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c14",
       "type": "answerable",
-      "question": "Someone overseas is sending me money. Will the bank charge me to receive it?",
-      "avoids": ["incoming SWIFT payments", "foreign transfer", "inwards"],
-      "expected_answer": "Yes. Incoming SWIFT payments are charged Ksh.500 plus excise duty.",
-      "expected_values": ["Ksh.500"],
-      "expected_section": "treasury-and-transfers",
+      "question": "My international transfer hasn't arrived. How much does it cost to have the bank trace it?",
+      "avoids": [
+        "SWIFT",
+        "Tracers"
+      ],
+      "expected_answer": "KES. 850.",
+      "expected_values": [
+        "KES. 850"
+      ],
+      "expected_section": "fund-transfers-outgoing",
       "expected_page": 1,
       "status": "draft"
     },
     {
       "id": "c15",
       "type": "answerable",
-      "question": "Is tax added on top of the bank's charges?",
-      "avoids": ["excise duty"],
-      "expected_answer": "Yes. Excise duty applies to all fees, charges and commissions.",
-      "expected_values": ["Excise duty"],
+      "question": "Who supervises NCBA as a bank?",
+      "avoids": [
+        "regulated"
+      ],
+      "expected_answer": "The Central Bank of Kenya.",
+      "expected_values": [
+        "CENTRAL BANK OF KENYA"
+      ],
       "expected_section": "general-notes",
       "expected_page": 1,
       "status": "draft"

@@ -1,6 +1,10 @@
 """Step 1: inspect the tariff guide before choosing an ingestion approach.
 
 Writes reports/inspection.md and renders page tiles to reports/tiles/ for visual review.
+
+Probes are phrases checked against each extractor. They live in data/source.json under
+"inspection_probes" because they belong to one edition: [phrase, "visible" or "hidden", note],
+where "visible" means a person sees it on the poster (confirmed by eye on the rendered tiles).
 """
 
 import json
@@ -20,17 +24,6 @@ from tariff_rag.inspection import (
 
 ROOT = Path(__file__).resolve().parents[1]
 TILE_GRID = (3, 4)  # columns x rows, matches the poster's three-column layout
-
-# Phrases checked against each extractor. "visible" is what a person sees on the poster,
-# confirmed by eye on the rendered tiles. Update this list as you find more cases.
-PROBES = [
-    ("Purchase of Treasury Bills", "visible", "Treasury section, bottom of column 1"),
-    ("Pesalink Transactions", "visible", "Agency table row label"),
-    ("Above 1,000", "visible", "Agency Pesalink fee band"),
-    ("200,001-999,999", "hidden", "Tiered Pesalink band not drawn on the poster"),
-    ("10th February", "hidden", "Date line from an earlier edition"),
-    ("9th September 2026", "visible", "Current edition date line"),
-]
 
 
 def pdftotext(pdf_path: Path) -> str | None:
@@ -106,7 +99,7 @@ def main() -> None:
         "| Phrase | On poster " + header + " Note |",
         rule + "---|---|",
     ]
-    for phrase, seen, note in PROBES:
+    for phrase, seen, note in source["inspection_probes"]:
         counts = " | ".join(str(phrase_count(t, phrase)) for t in extractors.values())
         lines.append(f"| {phrase} | {seen} | {counts} | {note} |")
     lines += ["", "## Sample garbled lines", ""]

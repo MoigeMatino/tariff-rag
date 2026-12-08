@@ -46,8 +46,8 @@ def test_normalise_gives_unit_vectors_and_leaves_zero_vectors_alone():
 
 
 def test_vector_search_ranks_by_cosine_similarity():
-    hits = VectorRetriever(CHUNKS, FakeEmbedder()).search("Pesalink Transactions", k=3)
-    assert hits[0].chunk.section_id == "agency-banking"
+    hits = VectorRetriever(CHUNKS, FakeEmbedder()).search("safe deposit locker rental", k=3)
+    assert hits[0].chunk.section_id == "safe-deposit-locker"
     assert [h.score for h in hits] == sorted((h.score for h in hits), reverse=True)
     assert all(-1.0 <= h.score <= 1.0 + 1e-9 for h in hits)
 

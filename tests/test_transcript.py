@@ -22,8 +22,8 @@ def make_section(**overrides):
 
 def test_real_transcript_loads_and_matches_pinned_edition():
     transcript = load_transcript()
-    assert len(transcript.sections) >= 5
-    assert transcript.section("agency-banking").title == "Agency Tariff Guide"
+    assert len(transcript.sections) >= 40
+    assert transcript.section("safe-deposit-locker").title == "Safe Deposit Locker"
 
 
 def test_all_sections_start_as_draft_until_checked_by_hand():

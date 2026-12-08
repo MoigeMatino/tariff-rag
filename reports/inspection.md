@@ -1,35 +1,30 @@
 # Step 1: source inspection
 
-Source: Co-op-A2-Bank-Tariff-Guide_9-September-2026.pdf (sha256 0458c6257367...)
-Pages: 1, size 1191 x 1684 pt, producer: Adobe Illustrator 30.8 (Macintosh)
+Source: Final-Tariff-Guide-A3-Original-05.26.pdf (sha256 3f1aae8f04ba...)
+Pages: 1, size 1191 x 1684 pt, producer: Adobe Illustrator 27.9 (Macintosh)
 
 ## Text layer health
 
 | Measure | pdfplumber | pdfplumber dedupe | PyMuPDF | pdftotext |
 |---|---|---|---|---|
-| Characters extracted | 48627 | 41792 | 21378 | 33448 |
-| Repeated lines (share) | 15% | 10% | 45% | 49% |
-| Garbled lines | 11 | 6 | 25 | 25 |
+| Characters extracted | 13809 | 13809 | 14268 | 14070 |
+| Repeated lines (share) | 0% | 0% | 16% | 16% |
+| Garbled lines | 0 | 0 | 0 | 0 |
 
-Glyphs drawn more than once at the same position: 17% of 41829.
+Glyphs drawn more than once at the same position: 0% of 13469.
 
 ## Probes: does each extractor match what a person sees?
 
 | Phrase | On poster | pdfplumber | pdfplumber dedupe | PyMuPDF | pdftotext | Note |
 |---|---|---|---|---|---|---|
-| Purchase of Treasury Bills | visible | 0 | 0 | 0 | 0 | Treasury section, bottom of column 1 |
-| Pesalink Transactions | visible | 0 | 0 | 0 | 0 | Agency table row label |
-| Above 1,000 | visible | 0 | 0 | 2 | 1 | Agency Pesalink fee band |
-| 200,001-999,999 | hidden | 1 | 1 | 0 | 2 | Tiered Pesalink band not drawn on the poster |
-| 10th February | hidden | 0 | 0 | 0 | 1 | Date line from an earlier edition |
-| 9th September 2026 | visible | 1 | 1 | 1 | 0 | Current edition date line |
+| Boarderless Banking | visible | 1 | 1 | 1 | 1 | Column 1 heading, spelled this way on the poster |
+| Visa Spend Clarity | visible | 1 | 1 | 1 | 1 | Corporate Credit Cards row, label and fee in one line |
+| Document handling fees | visible | 1 | 1 | 1 | 1 | Column 3 row, label and fee in one line |
+| Kenyans residing | visible | 1 | 1 | 1 | 1 | Personal current accounts grid, Homeward A/C |
+| NCBA TARIFF/05/26 | visible | 1 | 1 | 1 | 1 | Edition code, bottom right |
 
 ## Sample garbled lines
 
-- `N#&O')*2)&>>0/$&;*2) ?'%@CDD)>0"')$&'%)%&230/28)$%&#8(')GI%(#()&>>0/$&40(J)`
-- `7*"#/(#)$%&#8(')G&')>(#)I%&5)%&')4((2)$%&#8(3)4-)5%()'(#:/$()>#*:/3(#)`
-- `9*:(#26(25)'($"#/;(')+*#)#(5&/0)/2:('5*#')5%#*"8%)5%()4&2<=')`
-- `F*#(/82)7"##(2$-)N#&O')GP2)?'%)*#)QR"/:&0(25)/2)F*#(E))`
-- `?'%@CDD)>0"')$&'%)%&230/28)$%&#8(')GI%(#()&>>0/$&40(J)`
+- none
 
 Rendered 12 tiles to reports/tiles/ for visual review.

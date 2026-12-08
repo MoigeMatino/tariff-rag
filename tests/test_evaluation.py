@@ -18,9 +18,9 @@ def hits(*ids):
 
 
 def test_first_relevant_rank_matches_on_section():
-    ranked = hits("card-fees-01", "agency-banking-02", "agency-banking-01")
-    assert first_relevant_rank(ranked, "agency-banking") == 2
-    assert first_relevant_rank(ranked, "yea-account") is None
+    ranked = hits("debit-cards-01", "personal-current-accounts-02", "personal-current-accounts-01")
+    assert first_relevant_rank(ranked, "personal-current-accounts") == 2
+    assert first_relevant_rank(ranked, "general-notes") is None
 
 
 def test_hit_at_k_and_mrr():

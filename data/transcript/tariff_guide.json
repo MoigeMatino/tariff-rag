@@ -1,137 +1,2688 @@
 {
-  "source_sha256": "0458c6257367f632fafcdc1e2187b172c26c131e9bffcb0d5bed48323497c759",
-  "page_size": [1190.55, 1683.78],
+  "source_sha256": "3f1aae8f04ba5ea023dc1ce1b6e64935e557d56113cc08d3d92f06423fd2aff2",
+  "page_size": [
+    1190.55,
+    1683.78
+  ],
   "sections": [
+    {
+      "id": "bankers-cheques-drafts",
+      "title": "Bankers Cheques & Drafts",
+      "page": 1,
+      "region": [
+        44.9,
+        75.4,
+        380.5,
+        167.4
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Bankers Cheque/ Draft Stop Payment Indemnity",
+            "KES. 1,000"
+          ]
+        },
+        {
+          "cells": [
+            "Manual Bankers Cheque (LCY/FCY)",
+            "KES. 530 or its FCY equivalent"
+          ]
+        },
+        {
+          "cells": [
+            "Manual Bankers Draft (FCY)",
+            "USD 10"
+          ]
+        },
+        {
+          "cells": [
+            "Online Bankers Cheques (LCY)",
+            "KES. 163 or its FCY equivalent"
+          ]
+        },
+        {
+          "cells": [
+            "Online Bankers Draft",
+            "KES. 800"
+          ]
+        },
+        {
+          "cells": [
+            "Replacement",
+            "KES. 1,500"
+          ]
+        },
+        {
+          "cells": [
+            "Repurchase/Deposit",
+            "Nil"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "boarderless-banking",
+      "title": "Boarderless Banking",
+      "page": 1,
+      "region": [
+        44.9,
+        165.9,
+        335.1,
+        214.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Cash withdrawal",
+            "0.5% max USD 50"
+          ]
+        },
+        {
+          "cells": [
+            "Cash Deposits",
+            "0.5% max USD 50"
+          ]
+        },
+        {
+          "cells": [
+            "Internal Transfers",
+            "0.5% max USD 50"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cash-in-transit-local-international-and-wage-packeting",
+      "title": "Cash in Transit Local/ International and Wage Packeting",
+      "page": 1,
+      "region": [
+        44.9,
+        217.1,
+        313.6,
+        243.9
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Collection/Delivery",
+            "Refer to Bank"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cash-other",
+      "title": "Cash Other",
+      "page": 1,
+      "region": [
+        44.9,
+        246.5,
+        338.0,
+        338.6
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Audit Confirmation",
+            "KES. 2,100"
+          ]
+        },
+        {
+          "cells": [
+            "Bank Opinion Local/Foreign",
+            "KES. 1,500"
+          ]
+        },
+        {
+          "cells": [
+            "Hold Mail for Collection over the counter",
+            "KES. 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Certificates - Witholding Tax/ Interest confirmation/ Deposit balance",
+            "KES. 600"
+          ]
+        },
+        {
+          "cells": [
+            "Revenue Tax/ Stamp Duty",
+            "KES. 100"
+          ]
+        },
+        {
+          "cells": [
+            "Postage Courier",
+            "Actual Courier Cost"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cash-withdrawal-otc",
+      "title": "Cash Withdrawal (OTC)",
+      "page": 1,
+      "region": [
+        44.9,
+        341.8,
+        298.8,
+        390.0
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "FCY Cash Withdrawal",
+            "0.63%"
+          ]
+        },
+        {
+          "cells": [
+            "Corporate Cash Disbursements",
+            "KES. 375"
+          ]
+        },
+        {
+          "cells": [
+            "Company/Facility Search",
+            "KES 1,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cash-withdrawal-otc-consumer-banking",
+      "title": "Cash Withdrawal (OTC) Consumer Banking",
+      "page": 1,
+      "region": [
+        44.9,
+        394.4,
+        293.6,
+        432.0
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Amounts above Kshs 80,000 and below Kshs 1M",
+            "KES. 100"
+          ]
+        },
+        {
+          "cells": [
+            "Amounts below 80,000",
+            "KES. 325"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cash-withdrawal-deposit-lcy",
+      "title": "Cash Withdrawal/ Deposit/LCY",
+      "page": 1,
+      "region": [
+        45.2,
+        436.7,
+        284.5,
+        463.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Amounts above KES. 1 million",
+            "0.25%"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cheque-book",
+      "title": "Cheque Book",
+      "page": 1,
+      "region": [
+        44.7,
+        467.7,
+        313.8,
+        581.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Counter Cheque: Customers only",
+            "KES. 315"
+          ]
+        },
+        {
+          "cells": [
+            "Small (30 Leaves)",
+            "KES. 600"
+          ]
+        },
+        {
+          "cells": [
+            "Small (50 Leaves)",
+            "KES. 675"
+          ]
+        },
+        {
+          "cells": [
+            "Large (100 leaves)",
+            "KES. 1,350"
+          ]
+        },
+        {
+          "cells": [
+            "Retrieve old cheques/ withdrawal slips/Deposit slips",
+            "KES. 775"
+          ]
+        },
+        {
+          "cells": [
+            "Specially printed cheque books",
+            "Refer to Bank"
+          ]
+        },
+        {
+          "cells": [
+            "Stop payments - Cheque book Series",
+            "KES. 1,000"
+          ]
+        },
+        {
+          "cells": [
+            "Stop payments per Cheque",
+            "KES. 283"
+          ]
+        },
+        {
+          "cells": [
+            "Third Party Cheque encashment",
+            "KES. 400"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "clearing-cheques",
+      "title": "Clearing Cheques",
+      "page": 1,
+      "region": [
+        46.5,
+        586.5,
+        372.6,
+        765.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Credit clearing Inward LCY and FCY",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "FCY cheques unpaid (Off shore)",
+            "USD 25 + other bank charges"
+          ]
+        },
+        {
+          "cells": [
+            "Incoming Cheque Collection",
+            "0.4% min KES. 2,000 max KES. 10,000 + cost of swift/ postage"
+          ]
+        },
+        {
+          "cells": [
+            "Local cheques sent on collection above Kshs 1m",
+            "KES 2500"
+          ]
+        },
+        {
+          "cells": [
+            "Outward cheques unpaid by other banks",
+            "KES. 850 + back value to deposit date"
+          ]
+        },
+        {
+          "cells": [
+            "Outward FCY cheques negotiated and returned unpaid by correspondents",
+            "KES. 1 ,750 or USD 25 if payable in FCY + other bank charges"
+          ]
+        },
+        {
+          "cells": [
+            "Outward FCY cheques sent on collection",
+            "0.5% min KES. 1,250 max KES. 7,500 + courier charges KES. 3,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "clearing-cheques-fcy",
+      "title": "Clearing Cheques FCY",
+      "page": 1,
+      "region": [
+        46.5,
+        761.6,
+        359.3,
+        853.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Foreign Currency Cheque negotiated",
+            "1%"
+          ]
+        },
+        {
+          "cells": [
+            "Inward on Collection to non-member bank",
+            "USD 50"
+          ]
+        },
+        {
+          "cells": [
+            "Outward on Collection to non-member bank",
+            "USD 25"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid Technical Reasons - FCY Cheque",
+            "0.5% min 1,250 max"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid Technical Reasons - Outward FCY Local",
+            "0.5% min 1,250 max"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid - Refer to Drawer - by ourselves",
+            "USD 35, EUR 32, GBP 25"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid - Refer to Drawer - by other bank",
+            "USD 12, EUR 11, GBP 9"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "clearing-cheques-lcy",
+      "title": "Clearing Cheques LCY",
+      "page": 1,
+      "region": [
+        46.5,
+        853.0,
+        304.1,
+        923.3
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Payments against effects not cleared (ENC)",
+            "KES. 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid - Effects not cleared",
+            "KES. 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid - Technical reasons",
+            "KES. 750"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid - Refer to Drawer",
+            "KES. 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Inward unpaid",
+            "KES 850"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "all-credit-cards",
+      "title": "All Credit Cards",
+      "page": 1,
+      "region": [
+        47.0,
+        923.1,
+        384.7,
+        1058.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Autopay failure",
+            "KES. 3,000/ FCY equiv"
+          ]
+        },
+        {
+          "cells": [
+            "Joining fee",
+            "Waived"
+          ]
+        },
+        {
+          "cells": [
+            "Cash Advance fee",
+            "6% min KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Card replacement fee",
+            "KES. 500 or USD 10"
+          ]
+        },
+        {
+          "cells": [
+            "Late payment fee",
+            "5% min 100"
+          ]
+        },
+        {
+          "cells": [
+            "Duplicate statement per page",
+            "KES. 125"
+          ]
+        },
+        {
+          "cells": [
+            "Repin",
+            "500 or USD 10"
+          ]
+        },
+        {
+          "cells": [
+            "Unpaid cheque",
+            "KES. 1000"
+          ]
+        },
+        {
+          "cells": [
+            "Over limit fee",
+            "5% of amount above the authorized limit or KES. 2500 or USD 35 whichever is greater"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "corporate-credit-cards",
+      "title": "Corporate Credit Cards",
+      "page": 1,
+      "region": [
+        45.2,
+        1055.9,
+        383.5,
+        1095.6
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Annual fee",
+            "KES. 5,000/ USD 100"
+          ]
+        },
+        {
+          "cells": [
+            "Visa Spend Clarity(Corporate card Spend Service)",
+            "KES. 3,500/ USD 35 per annum"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "classic-credit-cards",
+      "title": "Classic Credit Cards",
+      "page": 1,
+      "region": [
+        45.2,
+        1096.2,
+        300.9,
+        1144.8
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Annual fee - Unsecured Cards",
+            "KES. 2,750"
+          ]
+        },
+        {
+          "cells": [
+            "Annual fee - Secured Cards",
+            "KES. 1,000"
+          ]
+        },
+        {
+          "cells": [
+            "Supplementary card",
+            "KES. 1,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "visa-usd-debit-card",
+      "title": "Visa USD Debit card",
+      "page": 1,
+      "region": [
+        45.2,
+        1147.1,
+        283.6,
+        1207.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Card Issuance fee",
+            "USD.8"
+          ]
+        },
+        {
+          "cells": [
+            "Card Replacement",
+            "USD.8"
+          ]
+        },
+        {
+          "cells": [
+            "Card Annual fees",
+            "USD.3"
+          ]
+        },
+        {
+          "cells": [
+            "ATM withdrawal",
+            "USD.3"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "gold-credit-cards",
+      "title": "Gold Credit Cards",
+      "page": 1,
+      "region": [
+        45.2,
+        1205.1,
+        349.4,
+        1264.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Annual fee - Unsecured Cards",
+            "KES. 4,500 or USD 100"
+          ]
+        },
+        {
+          "cells": [
+            "Annual fee - Secured Cards",
+            "KES. 2,500 0r USD 30"
+          ]
+        },
+        {
+          "cells": [
+            "Supplementary card",
+            "Free for first card; the KES. 2,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "platinum-credit-cards",
+      "title": "Platinum Credit Cards",
+      "page": 1,
+      "region": [
+        45.4,
+        1258.7,
+        367.7,
+        1318.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Annual fee - Unsecured Cards",
+            "KES. 6,500"
+          ]
+        },
+        {
+          "cells": [
+            "Annual fee - Secured Cards",
+            "KES. 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Supplementary card",
+            "Free for first 2; subsequent card Kshs 2,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "infinite-credit-cards",
+      "title": "Infinite Credit Cards",
+      "page": 1,
+      "region": [
+        45.8,
+        1310.8,
+        368.0,
+        1370.2
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Annual fee",
+            "KES. 10,000/ USD 100"
+          ]
+        },
+        {
+          "cells": [
+            "Autopay failure",
+            "KES. 3,000/ FCY equiv"
+          ]
+        },
+        {
+          "cells": [
+            "Supplementary card",
+            "Free for first 5; subsequent card KES. 7,500 / USD 75"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "debit-cards",
+      "title": "Debit Cards",
+      "page": 1,
+      "region": [
+        44.7,
+        1361.3,
+        295.2,
+        1464.3
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "ATM withdrawal (Own ATM)",
+            "KES. 30"
+          ]
+        },
+        {
+          "cells": [
+            "ATM withdrawal Pesaconnect",
+            "KES. 68"
+          ]
+        },
+        {
+          "cells": [
+            "ATM withdrawal VISA",
+            "KES. 150"
+          ]
+        },
+        {
+          "cells": [
+            "Card issuance",
+            "KES. 400"
+          ]
+        },
+        {
+          "cells": [
+            "Card renewal - Classic",
+            "KES. 300"
+          ]
+        },
+        {
+          "cells": [
+            "Card renewal - Gold",
+            "KES. 400"
+          ]
+        },
+        {
+          "cells": [
+            "Card renewal - Platinum",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Card replacement",
+            "KES. 500"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "deposits-treasury-services",
+      "title": "Deposits/ Treasury Services",
+      "page": 1,
+      "region": [
+        44.7,
+        1464.3,
+        387.9,
+        1556.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "A.T.S. settlement",
+            "KES. 1,000 or FCY equivalent"
+          ]
+        },
+        {
+          "cells": [
+            "Primary market bid using NCBA Client Account T-bills and Bonds",
+            "0.5% of T-Bill value (One off); 0.5% of bond face value per annum (charge at coupon payment)"
+          ]
+        },
+        {
+          "cells": [
+            "Primary market bid using client CDS Account",
+            "KES 5,000.00 Flat fee"
+          ]
+        },
+        {
+          "cells": [
+            "Secondary market Swift Messages",
+            "KES 500.00 per T-Bond/T-bill"
+          ]
+        },
+        {
+          "cells": [
+            "Term Deposit liquidation prior to maturity",
+            "Total interest is forfeited"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "go-banking-account",
+      "title": "Go Banking Account",
+      "page": 1,
+      "region": [
+        45.2,
+        1557.3,
+        282.4,
+        1627.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Ledger Fee",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Minimum Account Opening Balance",
+            "KES 500"
+          ]
+        },
+        {
+          "cells": [
+            "Minimum Operating Balance",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Per Transaction Fee",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Cash Withdrawal (OTC) per transaction",
+            "KES 325"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "direct-debits",
+      "title": "Direct Debits",
+      "page": 1,
+      "region": [
+        399.9,
+        63.2,
+        638.0,
+        133.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Incoming",
+            "KES. 150"
+          ]
+        },
+        {
+          "cells": [
+            "Incoming Unpaid",
+            "KES. 3,500"
+          ]
+        },
+        {
+          "cells": [
+            "Outgoing",
+            "KES. 63"
+          ]
+        },
+        {
+          "cells": [
+            "Outgoing Unpaid",
+            "KES. 100"
+          ]
+        },
+        {
+          "cells": [
+            "Setup",
+            "KES. 200"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "fund-transfers-outgoing",
+      "title": "Fund Transfers Outgoing",
+      "page": 1,
+      "region": [
+        399.9,
+        134.2,
+        641.9,
+        345.9
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Correspondent Bank Charges",
+            "USD 15 - 30"
+          ]
+        },
+        {
+          "cells": [
+            "Manual EFT",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Manual Internal Transfer",
+            "KES. 300"
+          ]
+        },
+        {
+          "cells": [
+            "Manual International Transfer",
+            "KES. 2,400"
+          ]
+        },
+        {
+          "cells": [
+            "Manual KRA Payment",
+            "KES. 300"
+          ]
+        },
+        {
+          "cells": [
+            "Manual RTGS",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Manual Salary processing",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Non Banking Financial Institution",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Online Internal Transfer (Business)",
+            "KES. 90"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile Bill (utility) Payments",
+            "KES. 63"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile EFT",
+            "KES. 90"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile International Transfer",
+            "KES. 1,950"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile Kentrade payment",
+            "KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile KRA payment",
+            "KES. 175"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile RTGS",
+            "KES. 300"
+          ]
+        },
+        {
+          "cells": [
+            "Payment Recall -EFT/RTGS/Pesalink/Mpesa",
+            "KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Semi -Automated Salary processing",
+            "KES. 245"
+          ]
+        },
+        {
+          "cells": [
+            "SWIFT Tracers",
+            "KES. 850"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "funds-transfer-incoming",
+      "title": "Funds Transfer Incoming",
+      "page": 1,
+      "region": [
+        399.4,
+        345.5,
+        629.7,
+        383.2
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Incoming EFT and RTGS",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Incoming International Transfer",
+            "KES. 750"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "mobile-banking-services",
+      "title": "Mobile Banking Services",
+      "page": 1,
+      "region": [
+        399.4,
+        382.3,
+        623.2,
+        430.9
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "PIN Reset",
+            "KES. 15"
+          ]
+        },
+        {
+          "cells": [
+            "Value add alerts (International number)",
+            "KES. 15"
+          ]
+        },
+        {
+          "cells": [
+            "Value add alerts (Local number)",
+            "KES. 5"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "mobile-money-charges",
+      "title": "Mobile Money Charges",
+      "page": 1,
+      "region": [
+        398.5,
+        445.0,
+        656.8,
+        578.9
+      ],
+      "status": "draft",
+      "columns": [
+        "Amount",
+        "MPESA / Airtel Charge (Up to)"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "1 - 100",
+            "0"
+          ]
+        },
+        {
+          "cells": [
+            "101 - 500",
+            "11"
+          ]
+        },
+        {
+          "cells": [
+            "501- 1,000",
+            "15"
+          ]
+        },
+        {
+          "cells": [
+            "1,001 - 1,500",
+            "18"
+          ]
+        },
+        {
+          "cells": [
+            "1,501- 2,500",
+            "25"
+          ]
+        },
+        {
+          "cells": [
+            "2,501 - 3,500",
+            "35"
+          ]
+        },
+        {
+          "cells": [
+            "3,501 - 5,000",
+            "47"
+          ]
+        },
+        {
+          "cells": [
+            "5,001 - 7,500",
+            "57"
+          ]
+        },
+        {
+          "cells": [
+            "7,501 - 20,000",
+            "67"
+          ]
+        },
+        {
+          "cells": [
+            "20,001- 150,000",
+            "70"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "mobile-wallet-outgoing",
+      "title": "Mobile Wallet Outgoing",
+      "page": 1,
+      "region": [
+        399.4,
+        583.7,
+        630.6,
+        643.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Manual Payments -Registered user",
+            "KES. 460"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Mobile Payments Non-Registered user",
+            "KES. 250"
+          ]
+        },
+        {
+          "cells": [
+            "Online Payments - Registered user",
+            "KES. 72"
+          ]
+        },
+        {
+          "cells": [
+            "Via APP or USSD - Registered user",
+            "KES. 72"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "mobile-payments-incoming",
+      "title": "Mobile Payments Incoming",
+      "page": 1,
+      "region": [
+        399.4,
+        642.5,
+        650.5,
+        680.2
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Paybill",
+            "KES. 40"
+          ]
+        },
+        {
+          "cells": [
+            "Buy Goods",
+            "0.5% of value"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "mpesa-super-agency",
+      "title": "MPESA Super Agency",
+      "page": 1,
+      "region": [
+        399.7,
+        681.5,
+        690.5,
+        730.0
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Float Amount Above KES. 100,000",
+            "0.05% of Value maximum of KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Float Amount Kshs. 5,000 - KES. 100,000",
+            "KES. 50"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "online-banking-services",
+      "title": "Online Banking Services",
+      "page": 1,
+      "region": [
+        399.9,
+        732.6,
+        706.0,
+        824.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Cash In Transit",
+            "Refer to Bank"
+          ]
+        },
+        {
+          "cells": [
+            "Internet Banking Access Fees (Corporate)",
+            "KES. 1,500"
+          ]
+        },
+        {
+          "cells": [
+            "Internet Banking Access Fees (SME)",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Internet Banking Hard Token",
+            "KES. 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Liquidity Management",
+            "KES. 10,000 or Bank Tariff Per Transaction"
+          ]
+        },
+        {
+          "cells": [
+            "User retraining fee (Corporate clients)",
+            "KES. 1,500"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "pesalink-online-mobile",
+      "title": "Pesalink Online/Mobile",
+      "page": 1,
+      "region": [
+        399.9,
+        826.5,
+        617.6,
+        875.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "10-500",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "501-10,000",
+            "KES. 50"
+          ]
+        },
+        {
+          "cells": [
+            "Above 10,000",
+            "KES. 100"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "pesalink-manual",
+      "title": "Pesalink Manual",
+      "page": 1,
+      "region": [
+        399.9,
+        875.2,
+        620.4,
+        902.0
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Manual -All amounts",
+            "KES. 500"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "pre-paid-cards",
+      "title": "Pre-paid Cards",
+      "page": 1,
+      "region": [
+        399.7,
+        904.1,
+        705.6,
+        984.3
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Balance enquiry (Domestic)",
+            "KES. 30/ USD 0.500 / 0.5 EURO"
+          ]
+        },
+        {
+          "cells": [
+            "Balance enquiry (International)",
+            "KES. 50/ USD 0.7500/ 0.75 EURO"
+          ]
+        },
+        {
+          "cells": [
+            "New Card issuance/ Replacement",
+            "KES. 520/ USD 5/ 4.5 EURO"
+          ]
+        },
+        {
+          "cells": [
+            "Card restitution",
+            "KES. 100/ USD 1/ 1 EURO"
+          ]
+        },
+        {
+          "cells": [
+            "Cash withdrawal Domestic/ International",
+            "KES. 150/ USD 1.50/ 1.50 EURO"
+          ]
+        },
+        {
+          "cells": [
+            "VISA Direct",
+            "KES. 0.5% min 10/ USD 1/ 1 EURO"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "safe-deposit-locker",
+      "title": "Safe Deposit Locker",
+      "page": 1,
+      "region": [
+        399.4,
+        983.7,
+        625.5,
+        1063.8
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Access to safe deposit locker (per visit)",
+            "KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Annual rental - Extra large locker",
+            "KES. 5,800"
+          ]
+        },
+        {
+          "cells": [
+            "Annual rental - Large locker",
+            "KES. 5,500"
+          ]
+        },
+        {
+          "cells": [
+            "Annual rental - medium locker",
+            "KES. 3,500"
+          ]
+        },
+        {
+          "cells": [
+            "Annual rental - Small locker",
+            "KES. 2,800"
+          ]
+        },
+        {
+          "cells": [
+            "Refundable deposit per locker",
+            "KES. 10,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "standing-instructions",
+      "title": "Standing Instructions",
+      "page": 1,
+      "region": [
+        400.8,
+        1064.2,
+        644.5,
+        1154.2
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Manual amendment",
+            "KES. 250"
+          ]
+        },
+        {
+          "cells": [
+            "Manual Set-up -Internal/External",
+            "KES. 365"
+          ]
+        },
+        {
+          "cells": [
+            "Online Set-up, Amendment, Stoppage",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Processing per payment",
+            "KES. 200"
+          ]
+        },
+        {
+          "cells": [
+            "Standing Order unpaid due to lack of funds",
+            "KES. 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Stop Payment",
+            "KES. 500"
+          ]
+        },
+        {
+          "cells": [
+            "Suspension",
+            "KES. 400"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "statements",
+      "title": "Statements",
+      "page": 1,
+      "region": [
+        400.8,
+        1153.1,
+        707.8,
+        1266.0
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Call Center/over the counter enquiries",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "e-statement ; email/Online /Mobile/ATM-Mini",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Closed Account/Historical (Above 2 years) - per page",
+            "KES. 210"
+          ]
+        },
+        {
+          "cells": [
+            "Interim/duplicate - (Below 2 years) per page",
+            "KES. 105"
+          ]
+        },
+        {
+          "cells": [
+            "Online/Interim/Paper statement certification",
+            "Free first 10 pages. Above 10 pages charge 50 per page max KES. 2,000."
+          ]
+        },
+        {
+          "cells": [
+            "Paper statement - Posted",
+            "KES. 35"
+          ]
+        },
+        {
+          "cells": [
+            "Retrieval of Security Documents -discharge",
+            "KES. 1,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "student-account",
+      "title": "STUDENT ACCOUNT",
+      "page": 1,
+      "region": [
+        402.1,
+        1270.5,
+        616.9,
+        1360.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Minimum balance",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Min interesting earning balance",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Ledger fee",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Balance requirement for ledger waiver",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Per transaction fee",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "No of free transactions per mont",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Interest/ bonus earning",
+            "Nil"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "personal-current-accounts",
+      "title": "PERSONAL CURRENT ACCOUNTS",
+      "page": 1,
+      "region": [
+        395,
+        1355,
+        1190,
+        1550
+      ],
+      "status": "draft",
+      "columns": [
+        "Account",
+        "Minimum operating balance",
+        "Ledger Fee",
+        "Per transaction fee",
+        "No of transactions free of transactional fees",
+        "Interest/ bonus earning (Tiered)",
+        "Special Criteria"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "GOLD ALL IN ONE",
+            "Nil",
+            "(Waived)",
+            "-",
+            "-",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "PLATINUM ALL IN ONE",
+            "Nil",
+            "(Waived)",
+            "-",
+            "-",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "PREMIER ALL IN ONE",
+            "Nil",
+            "(Waived)",
+            "-",
+            "-",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "PLATINUM PAY AS YOU GO",
+            "Nil",
+            "(Waived)",
+            "30",
+            "First 10",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "GOLD PAY AS YOU GO",
+            "Nil",
+            "(Waived)",
+            "-",
+            "-",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "SALARY ACCOUNT",
+            "Nil",
+            "(Waived)",
+            "-",
+            "-",
+            "-",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "@ WORK PAY AS YOU GO",
+            "Nil",
+            "-",
+            "-",
+            "-",
+            "-",
+            "Scheme company employees"
+          ]
+        },
+        {
+          "cells": [
+            "DIPLOMATIC A/C",
+            "Nil",
+            "-",
+            "-",
+            "-",
+            "-",
+            "Diplomatic mission employees"
+          ]
+        },
+        {
+          "cells": [
+            "PLATINUM FLEXI",
+            "Nil",
+            "(Waived)",
+            "300",
+            "First 4",
+            "Subject to min balance defined",
+            "-"
+          ]
+        },
+        {
+          "cells": [
+            "HOMEWARD A/C",
+            "Nil",
+            "-",
+            "-",
+            "-",
+            "Subject to min balance defined",
+            "Kenyans residing abroad"
+          ]
+        },
+        {
+          "cells": [
+            "WISER A/C",
+            "Nil",
+            "-",
+            "-",
+            "-",
+            "Subject to min balance defined",
+            "Persons Above 55 years"
+          ]
+        }
+      ],
+      "notes": [
+        "Transcribed by hand. The poster lists one account per column; here each account is a row."
+      ]
+    },
+    {
+      "id": "guarantees",
+      "title": "Guarantees",
+      "page": 1,
+      "region": [
+        721.4,
+        69.1,
+        1088.0,
+        218.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Shipping Guarantee",
+            "0.5% p.q min KES 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Security/ Immigration Bonds",
+            "KES 2,500 per annum"
+          ]
+        },
+        {
+          "cells": [
+            "Other Guarantees/ Bonds",
+            "0.5% p.q Min KES 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Amendment Guarantees",
+            "0.5% p.q Min KES 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Guarantee amendment not involving increase in value or tenor",
+            "KES. 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Unsecured bid bonds",
+            "0.75% p.q or part there of min KES 2,500"
+          ]
+        },
+        {
+          "cells": [
+            "Maximum amount per single Bid Bond",
+            "KES 10,000,000"
+          ]
+        },
+        {
+          "cells": [
+            "Guarantee Cancellation Corporate",
+            "KES 200"
+          ]
+        },
+        {
+          "cells": [
+            "Guarantee Cancellation SME/Business Banking",
+            "KES 1,500"
+          ]
+        },
+        {
+          "cells": [
+            "Swift charges (Opening)",
+            "KES.3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Swift charges (General)",
+            "KES.2,000"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "documentary-collections-imports",
+      "title": "Documentary Collections (Imports)",
+      "page": 1,
+      "region": [
+        721.8,
+        219.7,
+        1084.8,
+        322.2
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Advising commision",
+            "KES. 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Swift",
+            "KES. 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Acceptance commission if usance",
+            "KES. 1,750"
+          ]
+        },
+        {
+          "cells": [
+            "If discharged unpaid (closing fee)",
+            "KES. 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Cost of revenue stamp",
+            "KES. 100"
+          ]
+        },
+        {
+          "cells": [
+            "Holding charges",
+            "KES. 2,500 p.m"
+          ]
+        },
+        {
+          "cells": [
+            "Avalised Bills",
+            "0.75% p.q or part thereof min. KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Collection Payment Commission",
+            "0.25% Min. KES 2,000"
+          ]
+        }
+      ],
+      "notes": [
+        "Note: if bills not honored on due date then (holding) commission is charged monthly until time of payment."
+      ]
+    },
+    {
+      "id": "documentary-collections-exports",
+      "title": "Documentary Collections (Exports)",
+      "page": 1,
+      "region": [
+        722.2,
+        343.6,
+        1002.2,
+        391.3
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Document handling fees",
+            "0.5% Min. KES.3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Foreign Postage",
+            "KES.5,000"
+          ]
+        },
+        {
+          "cells": [
+            "Local Postage",
+            "KES.3,500"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "import-lcs",
+      "title": "Import LCs",
+      "page": 1,
+      "region": [
+        722.2,
+        392.3,
+        1018.4,
+        573.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Opening commission Corporate",
+            "0.5% p.q min KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Opening commission SME/Business Banking",
+            "0.6% p.q min KES 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "General amendments",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Payment commision",
+            "0.25% min. KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Acceptance commission Corporate",
+            "0.5% p.q min KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Acceptance commission SME/Business Banking",
+            "0.6% p.q min KES 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Releasing documents on LOU",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Discharged unutilized",
+            "KES 1,000"
+          ]
+        },
+        {
+          "cells": [
+            "Swift charges: opening",
+            "KES 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "General correspondence",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Amendments increasing amount or period extension Corporate",
+            "0.5% p.q min KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Amendments increasing amount or period extension SME/Business Banking",
+            "0.6% p.q min KES 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Discrepancy",
+            "USD 100"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "export-lcs",
+      "title": "Export LCs",
+      "page": 1,
+      "region": [
+        720.4,
+        573.5,
+        1052.8,
+        685.9
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Advising Commission (Customer)",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Advising Commission (Non Customer)",
+            "USD 100"
+          ]
+        },
+        {
+          "cells": [
+            "Adding our confirmation",
+            "0.5% per quarter or part thereof min KES 2,000 +SWIFT Charges"
+          ]
+        },
+        {
+          "cells": [
+            "General Amendment",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Negotiation/ Payment/ Document handling",
+            "0.5% Min KES 3,000"
+          ]
+        },
+        {
+          "cells": [
+            "Foreign Postage",
+            "KES 5,000"
+          ]
+        },
+        {
+          "cells": [
+            "Local postage",
+            "KES 3,500"
+          ]
+        },
+        {
+          "cells": [
+            "Document Examination Fees",
+            "USD 50"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "value-chain-financing",
+      "title": "Value Chain Financing",
+      "page": 1,
+      "region": [
+        720.4,
+        688.1,
+        1028.5,
+        738.7
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Invoice Discounting/ Cheque Discounting/ LC/Bill Discounting/ Reverse Factoring/ LPO Financing",
+            "Commission - 1% Interest rate - NCBA Base Rate + margin"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "personal-savings-account",
+      "title": "PERSONAL SAVINGS ACCOUNT",
+      "page": 1,
+      "region": [
+        715,
+        740,
+        1190,
+        900
+      ],
+      "status": "draft",
+      "columns": [
+        "Account",
+        "Monthly service fee",
+        "Minimum opening balance",
+        "Minimum operating balance",
+        "Minimum interest earning balance",
+        "Number of withdrawals (per month)",
+        "Interest payment interval",
+        "Incoming funds transfer/Standing orders",
+        "e-statement of account",
+        "Interest payment"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "GOLD SAVING A/C",
+            "Free",
+            "KES 2,000",
+            "KES 2,000",
+            "KES 5,000",
+            "1",
+            "Quarterly",
+            "Free",
+            "Quarterly (free)",
+            "Tiered"
+          ]
+        },
+        {
+          "cells": [
+            "JUNIOR SAVING A/C",
+            "Free",
+            "KES 2,000",
+            "KES 2,000",
+            "KES 5,000",
+            "1",
+            "Quarterly",
+            "Free",
+            "Quarterly (free)",
+            "Tiered"
+          ]
+        },
+        {
+          "cells": [
+            "PREMIER SAVINGS A/C",
+            "Free",
+            "KES 100,000",
+            "KES 100,000",
+            "KES 100,000",
+            "1",
+            "Monthly",
+            "Free",
+            "Quarterly (free)",
+            "Tiered"
+          ]
+        }
+      ],
+      "notes": [
+        "Transcribed by hand. The poster lists one account per column; here each account is a row."
+      ]
+    },
+    {
+      "id": "business-current-accounts",
+      "title": "BUSINESS CURRENT ACCOUNTS",
+      "page": 1,
+      "region": [
+        715,
+        900,
+        1190,
+        1115
+      ],
+      "status": "draft",
+      "columns": [
+        "Account",
+        "Minimum operating balance",
+        "Minimum interest earning balance",
+        "Account opening Balance",
+        "Ledger Fee",
+        "Per transaction fee",
+        "No of transactions free of transactional fees",
+        "Debit Card",
+        "Currency",
+        "Cheque book",
+        "Cash handling fees (withdrawals)"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Business Pay as you Go Account",
+            "Nil",
+            "Nil",
+            "2,000",
+            "Nil",
+            "30",
+            "Nil",
+            "As per Tariff",
+            "KES & All Major Currencies",
+            "As per Tariff",
+            "0.25%"
+          ]
+        },
+        {
+          "cells": [
+            "Business Current Account",
+            "Nil",
+            "(waived)",
+            "2,000",
+            "(waived)",
+            "30",
+            "First 15",
+            "1st Debit card free",
+            "KES & All Major Currencies",
+            "1st Cheque Book Free",
+            "0.25%"
+          ]
+        },
+        {
+          "cells": [
+            "Business Gold Account",
+            "Nil",
+            "(waived)",
+            "2,000",
+            "(waived)",
+            "30",
+            "First 40",
+            "1st Debit card free",
+            "KES & All Major Currencies",
+            "1st Cheque Book Free",
+            "0.25%"
+          ]
+        },
+        {
+          "cells": [
+            "Business Platinum Account",
+            "Nil",
+            "(waived)",
+            "2,000",
+            "(waived)",
+            "30",
+            "First 100",
+            "1st Debit card free",
+            "KES & All Major Currencies",
+            "1st Cheque Book Free",
+            "0.25%"
+          ]
+        }
+      ],
+      "notes": [
+        "Transcribed by hand. The poster lists one account per column; here each account is a row."
+      ]
+    },
+    {
+      "id": "business-saver-account",
+      "title": "BUSINESS SAVER ACCOUNT",
+      "page": 1,
+      "region": [
+        725.7,
+        1121.7,
+        1146.5,
+        1283.5
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Monthly service fee",
+            "Free"
+          ]
+        },
+        {
+          "cells": [
+            "Minimum opening balance",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "minimum operating balance",
+            "KES 2,000"
+          ]
+        },
+        {
+          "cells": [
+            "Minimum interest earning balance",
+            "KES 20,000"
+          ]
+        },
+        {
+          "cells": [
+            "Number of withdrawals (per month)",
+            "One"
+          ]
+        },
+        {
+          "cells": [
+            "Interest payment interval",
+            "Monthly based on daily average balance"
+          ]
+        },
+        {
+          "cells": [
+            "Incoming funds transfer/ Standing orders/ Cash deposit",
+            "Free"
+          ]
+        },
+        {
+          "cells": [
+            "Transfer to own current account",
+            "Free"
+          ]
+        },
+        {
+          "cells": [
+            "E-statement of account",
+            "Monthly"
+          ]
+        },
+        {
+          "cells": [
+            "Interest payment",
+            "Tiered"
+          ]
+        },
+        {
+          "cells": [
+            "Access to loans against deposit",
+            "Yes"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "ncba-sasa-distributor-finance",
+      "title": "NCBA SASA DISTRIBUTOR FINANCE",
+      "page": 1,
+      "region": [
+        725.9,
+        1288.0,
+        1028.3,
+        1359.1
+      ],
+      "status": "draft",
+      "columns": [
+        "Service",
+        "Charge"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Minimum Operating Balance/ Minimum Interest Earning Balance/ Account opening Balance/ Ledger Fees",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Per Transaction Fees",
+            "Nil"
+          ]
+        },
+        {
+          "cells": [
+            "Access to Business Gold Debit Card",
+            "As per Tariff"
+          ]
+        },
+        {
+          "cells": [
+            "Cash Handling (withdrawals)",
+            "0.25%"
+          ]
+        }
+      ],
+      "notes": []
+    },
     {
       "id": "general-notes",
       "title": "General notes",
       "page": 1,
-      "region": [36, 62, 800, 94],
-      "status": "draft",
-      "columns": ["Note"],
-      "rows": [
-        {"cells": ["Excise duty will apply to all fees, charges and commisions."]},
-        {"cells": ["Information captured is subject to change."]},
-        {"cells": ["Please contact your nearest branch for charges / fees not captured in this poster."]},
-        {"cells": ["Charges and Fees are captured as of 9th September 2026."]}
+      "region": [
+        0,
+        1555,
+        1190,
+        1683
       ],
-      "notes": ["Title is ours. On the poster this text sits above the first table with no heading."]
-    },
-    {
-      "id": "card-fees",
-      "title": "Card Applicable Fees",
-      "page": 1,
-      "region": [36, 94, 393, 520],
       "status": "draft",
-      "columns": ["Card Applicable Fees", "Charges", "Details"],
-      "rows": [
-        {"cells": ["Debit Card Maintenance fees", "Ksh.200", "Per Year"]},
-        {"cells": ["Joining Fees - Credit Card", "Classic Card: Ksh.3000; Gold Card: Ksh.3500; Platinum Card: Ksh.4000", "One-off charge (Currently waived)"]},
-        {"cells": ["Annual Fees", "Classic Card: Ksh.3500; Gold Card: Ksh.6000; Platinum Card: Ksh.7000", "On issuance of the card & thereafter on every subsequent year"]},
-        {"cells": ["Supplementary card Annual Fee", "Classic Card: Ksh.3000; Gold Card: free up to the 4th card, from 5th card onward Ksh.3000; Platinum Card: free up to 4th card, from 5th card onward Ksh.3500", "On issuance of the card & thereafter on every subsequent year"]},
-        {"cells": ["Interest Rate", "3.5% of the revolved balance per month", "Revolved balance is the amount of card debt unpaid at the end of each credit cycle of 50 days"]},
-        {"cells": ["Late Payment Fees", "1.25% of minimum payable", "Per occurrence, whenever the cardholder pays the card dues past due date (pays late)"]},
-        {"cells": ["Bonus Fees", "5% of amount awarded", "Per occurrence, whenever the cardholder requests for a bonus (additional funds beyond the approved credit limit)"]},
-        {"cells": ["Cash Advance Fee", "6% of the amount accessed", "Per occurrence, whenever the cardholder accesses cash"]},
-        {"cells": ["Card Replacement Fees", "Classic Card: Ksh.500; Gold Card: Ksh.500; Platinum Card: Ksh.1000", "Per occurrence, whenever the cardholder requests for a card replacement"]},
-        {"cells": ["Over limit Fees", "Ksh.1000", "It is per occurrence, i.e. whenever the customer goes over the set/allowed limit"]},
-        {"cells": ["Payment of goods and services (purchases)", "FREE", "N/A"]},
-        {"cells": ["SMS alerts", "FREE", "N/A"]},
-        {"cells": ["Card Insurance", "Cardholder pays for insurance 0.39% of credit card limit", "Per year (Bank Pays for Gold and Platinum cardholders)"]}
-      ]
-    },
-    {
-      "id": "agency-banking",
-      "title": "Agency Tariff Guide",
-      "page": 1,
-      "region": [36, 522, 393, 798],
-      "status": "draft",
-      "columns": ["Service", "Range (Ksh.)", "Cost (Charges do not include excise duty)"],
-      "rows": [
-        {"cells": ["Cash withdrawals", "100-5,000", "Ksh.50"]},
-        {"cells": ["Cash withdrawals", "5,001-10,000", "Ksh.70"]},
-        {"cells": ["Cash withdrawals", "10,001-20,000", "Ksh.80"]},
-        {"cells": ["Cash withdrawals", "20,001-30,000", "Ksh.100"]},
-        {"cells": ["Cash withdrawals", "30,001-40,000", "Ksh.120"]},
-        {"cells": ["Cash withdrawals", "40,001-50,000", "Ksh.140"]},
-        {"cells": ["Cash withdrawals", "50,001-100,000", "Ksh.250"]},
-        {"cells": ["Cash deposits/ Payments", "All", "Free"]},
-        {"cells": ["*Funds Transfer", "", "Ksh.50"]},
-        {"cells": ["*Fees Payment", "", "Ksh.50"]},
-        {"cells": ["Utility Payment (KPLC Postpaid, Water companies)", "", "Ksh.50"]},
-        {"cells": ["Pesalink Transactions", "0-1,000", "Ksh.0"]},
-        {"cells": ["Pesalink Transactions", "Above 1,000", "Ksh.20"]},
-        {"cells": ["Cash Withdrawals (With Kenswitch card)", "Any Amount", "Ksh.125"]},
-        {"cells": ["Balance Inquiry", "", "Ksh.10"]},
-        {"cells": ["Mini Statement", "", "Ksh.20"]},
-        {"cells": ["Other services (NHIF payments, County Payments, Other Government Payments)", "", "Free"]}
+      "columns": [
+        "Item",
+        "Detail"
       ],
-      "notes": ["The poster marks Funds Transfer and Fees Payment with an asterisk but does not explain it."]
-    },
-    {
-      "id": "foreign-currency-accounts",
-      "title": "Foreign Currency Accounts (USD, GBP, EUR)",
-      "page": 1,
-      "region": [36, 800, 393, 1284],
-      "status": "draft",
-      "columns": ["Item", "Current Account (Memo Group 02120, 03120 & 22120)", "Savings Account (Memo Group 02100, 03100 & 22100)"],
       "rows": [
-        {"cells": ["Opening Balance", "USD 10; GBP 10; EUR 10", "USD 10; GBP 10; EUR 10"]},
-        {"cells": ["Minimum Operating Balance", "Nil", "Nil"]},
-        {"cells": ["Account Maintenance Fee (Per Month)", "USD 5; GBP 5; EUR 5", "Nil"]},
-        {"cells": ["Stop payments", "USD 4; GBP 4; EUR 4", "N/A"]},
-        {"cells": ["Unpaid Cheques, Refer to Drawer & Effects Not Cleared", "USD 25; EUR 25; GBP 25", "N/A"]},
-        {"cells": ["Encashment of Third-Party Cheques drawn own bank", "USD 5; GBP 5; EUR 5", "N/A"]},
-        {"cells": ["Internal Transfer (Self)", "Free", "Free"]},
-        {"cells": ["Outward SWIFT", "Ksh.1,500 equivalent in respective currency", "Ksh.1,500 equivalent in respective currency"]},
-        {"cells": ["Statement", "USD 2.0; EUR 2.0; GBP 2.0; Free E-statement", "USD 2.0; EUR 2.0; GBP 2.0; Free E-statement"]},
-        {"cells": ["Dormant Account Re-activation", "Nil", "Nil"]},
-        {"cells": ["Cash withdrawal", "0.25% for amounts above USD 5,000, GBP 3,800, EUR 4,700", "0.25% for amounts above USD 5,000, GBP 3,800, EUR 4,700"]},
-        {"cells": ["Cash deposit", "Up to USD 40,000 - Free; Above USD 40,000, GBP 30,000 & EUR 38,000 - 0.25% of the amount", "Up to USD 40,000 - Free; Above USD 40,000, GBP 30,000 & EUR 38,000 - 0.25% of the amount"]},
-        {"cells": ["Account Closure", "USD 5; EUR 5; GBP 5", "USD 5; EUR 5; GBP 5"]}
+        {
+          "cells": [
+            "Key Facts Document",
+            "A customer has the right to obtain a copy of the Key Facts Document"
+          ]
+        },
+        {
+          "cells": [
+            "Regulator",
+            "NCBA BANK KENYA PLC IS REGULATED BY THE CENTRAL BANK OF KENYA."
+          ]
+        },
+        {
+          "cells": [
+            "Edition",
+            "NCBA TARIFF/05/26"
+          ]
+        },
+        {
+          "cells": [
+            "Contact",
+            "NCBA Centre, Mara and Ragati Road, Upper Hill, P. O. Box 44599-00100, Nairobi, Kenya. Tel: +254 20 2884444 Mobile: +254 711 056444/+254 732 156444. Email: contact@ncbagroup.com"
+          ]
+        },
+        {
+          "cells": [
+            "Website",
+            "www.ncbagroup.com"
+          ]
+        }
       ],
       "notes": [
-        "Title is ours. The poster table has no heading; it is identified by its currency columns.",
-        "NB: Where there are conversions from one currency to another, the bank doesn't charge withdrawal or cash handling fee."
-      ]
-    },
-    {
-      "id": "treasury-and-transfers",
-      "title": "Treasury Bills, Foreign Transfers and Other Money Transfer Charges",
-      "page": 1,
-      "region": [36, 1286, 393, 1577],
-      "status": "draft",
-      "columns": ["Service", "Charges"],
-      "rows": [
-        {"group": "Purchase of Treasury Bills/ Bonds on behalf of customers", "cells": ["Government securities for retail investors through the bank's nominee pool account", "Ksh.1,500 flat rate plus excise duty"]},
-        {"group": "Foreign Transfer of Funds (Outward): Mail Transfer", "cells": ["Customers", "Ksh.1,500"]},
-        {"group": "Foreign Transfer of Funds (Outward): Mail Transfer", "cells": ["Non-Customer", "Ksh.1,500"]},
-        {"group": "Foreign Currency Drafts (In Ksh or Equivalent in Forex)", "cells": ["Drafts on application", "Ksh.500 plus cash handling charges (where applicable)"]},
-        {"group": "Foreign Currency Drafts (In Ksh or Equivalent in Forex)", "cells": ["Postage", "Ksh.100"]},
-        {"group": "Foreign Currency Drafts (In Ksh or Equivalent in Forex)", "cells": ["Stamp duty", "Ksh.2.50"]},
-        {"group": "Foreign Transfer of Funds (Inwards)", "cells": ["Bills of Collection", "Commission of Ksh.1,000 Plus excise duty; Courier charges (as per what has been charged by the service provider)"]},
-        {"group": "Foreign Transfer of Funds (Inwards)", "cells": ["Unpaid cheques", "Commission of Ksh.1,000 Plus excise duty"]},
-        {"group": "Other Money Transfer Charges", "cells": ["Incoming RTGS", "Free"]},
-        {"group": "Other Money Transfer Charges", "cells": ["RTGS Out going", "Ksh.500 regardless of amount Plus excise duty"]},
-        {"group": "Other Money Transfer Charges", "cells": ["SWIFT Charges (Outgoing)", "Ksh.1,500 regardless of amount Plus excise duty"]},
-        {"group": "Other Money Transfer Charges", "cells": ["Incoming SWIFT payments", "Ksh.500 Plus excise duty"]},
-        {"group": "Other Money Transfer Charges", "cells": ["Outgoing/Incoming Customer Requests/Inquires/Amendments through SWIFT", "Ksh.600"]}
-      ],
-      "notes": [
-        "Title is ours. The poster stacks several sub-tables here; their headings are kept as row groups.",
-        "This region extracts as punctuation in every PDF text extractor tested (DECISIONS.md 003)."
-      ]
-    },
-    {
-      "id": "yea-account",
-      "title": "YEA Account",
-      "page": 1,
-      "region": [36, 1579, 393, 1624],
-      "status": "draft",
-      "columns": ["YEA Account", "Value"],
-      "rows": [
-        {"cells": ["Minimum opening balance", "Nil"]},
-        {"cells": ["Minimum operating balance", "Nil"]}
+        "Transcribed by hand from the poster's footer and the note at the bottom of column 1."
       ]
     }
   ]

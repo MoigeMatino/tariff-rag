@@ -1,8 +1,33 @@
 {
-  "title": "Co-op Bank Tariff Guide (A2 poster)",
-  "publisher": "The Co-operative Bank of Kenya",
-  "captured_as_of": "2026-09-09",
-  "filename": "Co-op-A2-Bank-Tariff-Guide_9-September-2026.pdf",
-  "sha256": "0458c6257367f632fafcdc1e2187b172c26c131e9bffcb0d5bed48323497c759",
-  "download_url": "https://www.co-opbank.co.ke/wp-content/uploads/2026/09/Co-op-A2-Bank-Tariff-Guide_9-September-2026.pdf"
+  "title": "NCBA Tariff Guide (A3 poster)",
+  "publisher": "NCBA Bank Kenya PLC",
+  "edition": "NCBA TARIFF/05/26",
+  "captured_as_of": "2026-12-08",
+  "filename": "Final-Tariff-Guide-A3-Original-05.26.pdf",
+  "sha256": "3f1aae8f04ba5ea023dc1ce1b6e64935e557d56113cc08d3d92f06423fd2aff2",
+  "download_url": "https://ncbagroup.com/wp-content/uploads/sites/2/2026/05/Final-Tariff-Guide-A3-Original-05.26.pdf",
+  "inspection_probes": [
+    ["Boarderless Banking", "visible", "Column 1 heading, spelled this way on the poster"],
+    ["Visa Spend Clarity", "visible", "Corporate Credit Cards row, label and fee in one line"],
+    ["Document handling fees", "visible", "Column 3 row, label and fee in one line"],
+    ["Kenyans residing", "visible", "Personal current accounts grid, Homeward A/C"],
+    ["NCBA TARIFF/05/26", "visible", "Edition code, bottom right"]
+  ],
+  "layout": {
+    "columns": [
+      {"x_min": 0, "x_max": 395, "value_x": 220},
+      {"x_min": 395, "x_max": 715, "value_x": 570},
+      {"x_min": 715, "x_max": 1190, "value_x": 870}
+    ],
+    "heading_colors": ["0x39b3e2", "0x382f2d"],
+    "hand_transcribed": [
+      {"name": "title", "region": [395, 0, 715, 62]},
+      {"name": "personal savings account grid", "region": [715, 740, 1190, 900]},
+      {"name": "business current accounts grid", "region": [715, 900, 1190, 1115]},
+      {"name": "personal current accounts grid", "region": [395, 1355, 1190, 1550]},
+      {"name": "key facts note, bottom of column 1", "region": [0, 1622, 395, 1683]},
+      {"name": "address footer", "region": [395, 1560, 715, 1683]},
+      {"name": "edition and regulator footer", "region": [715, 1600, 1190, 1683]}
+    ]
+  }
 }
