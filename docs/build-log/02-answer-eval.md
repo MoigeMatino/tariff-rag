@@ -142,7 +142,7 @@ make eval-answers                   # the real run, needs credentials
 
 ## Learnings
 
-1. **Test the scorer before trusting a score.** Two of the scorer's three problems (substring
+1. **Test the scorer before trusting a score.** Both scorer bugs (substring
    matches, ".00" decimals) showed up only because the tests included wrong and odd answers, not
    just right ones.
 2. **Check the answer key against itself.** Running each key's own `expected_answer` through the
