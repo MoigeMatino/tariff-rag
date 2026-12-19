@@ -85,6 +85,19 @@ label in the quoted form `-->|"label"|`, as the architecture diagram already did
 node ids (`stop`, `any`, `ok`) to descriptive ones, and labelling the edge "finished normally"
 instead of `end_turn`.
 
+**The diagram, second version.** The owner wanted the flow from the source all the way to the
+response, not just the question's path. The question-only diagram was replaced by "From the guide
+to an answer" in the README's Architecture section, drawn in three stages that match when the code
+actually runs each part:
+
+1. once per edition: PDF, SHA-256 check, extraction by position, review by eye, transcript JSON;
+2. at startup: chunking, embedding every chunk, the in-memory vector index (the retriever embeds
+   the chunks when it is created);
+3. per question: embed the question, take the top 8, call Claude, run the checks, respond with
+   the cited answer or the fallback.
+
+The Answers section now links to it instead of repeating it.
+
 **Scoring** (`answer_eval.py`), pure functions:
 
 - `normalise`: lowercase; "KES." / "KES" / "Ksh" / "Kshs" become "kes"; "1 ,750" and "1,750"
@@ -168,5 +181,5 @@ make eval-answers                   # the real run, needs credentials
 - **For the owner:** decide on q09, c07, c08: split the shorthand values (for example
   `["0.5%", "KES 2,000"]`), or keep them strict. Either way, the change is yours to make in
   `eval/`; I will not edit it.
-- Confirm the fixed request-flow diagram renders on GitHub.
+- Confirm the end-to-end diagram ("From the guide to an answer") renders on GitHub.
 - The milestone 0 review of the transcript and eval keys is still pending.

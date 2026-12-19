@@ -50,6 +50,54 @@ flowchart LR
 
 Solid lines are built. Dotted lines are planned.
 
+### From the guide to an answer
+
+The whole path, from the bank's PDF entering the system to the response a user reads. It runs in
+three stages, at three different times.
+
+```mermaid
+flowchart TD
+    subgraph edition["1. Once per edition of the guide: build the transcript"]
+        pdf["NCBA tariff guide PDF, downloaded from the bank's site into data/raw"] --> hashCheck{"SHA-256 matches the pinned edition in data/source.json?"}
+        hashCheck -->|"no"| wrongEdition(["Stop: wrong or changed edition"])
+        hashCheck -->|"yes"| extract["make extract: read each line's position, pair labels with values into rows"]
+        extract --> review["Correct by eye against the rendered poster; type the account grids by hand"]
+        review --> transcript[("Transcript JSON, committed: 49 sections, 267 rows")]
+    end
+
+    subgraph startup["2. When the app starts: build the search index"]
+        chunker["Split by table into 55 chunks, each with section, page and poster region"] --> embedChunks["Embed every chunk with bge-small"]
+        embedChunks --> vectorIndex[("Vector index in memory")]
+    end
+
+    subgraph perQuestion["3. For every question: answer it"]
+        userInput(["User types a question: make ask today; web page and POST /ask planned"]) --> embedQuestion["Embed the question with bge-small"]
+        embedQuestion --> search["Find the 8 chunks closest to the question"]
+        search --> hasChunks{"Any chunks found?"}
+        hasChunks -->|"yes"| buildRequest["Build the request: rules, the 8 chunks each tagged with its id, then the question"]
+        buildRequest --> callClaude["Claude API: Opus 5.5, low effort, fixed JSON reply, refusal fallback on"]
+        callClaude -->|"network, auth or rate-limit error"| apiError(["Error message to the user"])
+        callClaude --> replyCheck{"Reply finished normally and in the expected JSON shape?"}
+        replyCheck -->|"yes"| coveredCheck{"Model says the chunks cover the question?"}
+        coveredCheck -->|"yes"| idCheck{"Every cited chunk was sent, and at least one is cited?"}
+        idCheck -->|"yes"| amountCheck{"Every amount in the answer appears in a cited chunk or the question?"}
+        amountCheck -->|"yes"| answer(["Response: the answer with citations, such as Page 1, Safe Deposit Locker"])
+        hasChunks -->|"no"| fallback
+        replyCheck -->|"no"| fallback
+        coveredCheck -->|"no"| fallback
+        idCheck -->|"no"| fallback
+        amountCheck -->|"no"| fallback(["Response: The tariff guide does not cover this. Reason kept for review"])
+    end
+
+    transcript --> chunker
+    vectorIndex --> search
+```
+
+Stage 1 is a reviewed build step, not something users trigger: a new edition means a new hash,
+a new transcript and new eval questions. Stage 2 takes a few seconds at startup, since the guide
+is small enough to index in memory. In stage 3, everything after the Claude call is plain code,
+so nothing is shown just because the model wrote it.
+
 ## Extraction and loading
 
 `make inspect` (`reports/inspection.md`) shows the NCBA poster's text layer is healthy: no glyph
@@ -152,33 +200,7 @@ How to read this:
 
 `src/tariff_rag/answering.py`, built in [build log 01](docs/build-log/01-answer-generation.md).
 
-### How one request flows
-
-```mermaid
-flowchart TD
-    question(["Question: make ask today, POST /ask later"]) --> embed["Embed the question with bge-small"]
-    embed --> search["Vector search over 55 chunks, keep the top 8"]
-    search --> hasChunks{"Any chunks?"}
-    hasChunks -->|"no"| fallback
-    hasChunks -->|"yes"| buildRequest["Build the request: rules in the system prompt, each chunk in a chunk tag, then the question"]
-    buildRequest --> callClaude["Claude API: Opus 5.5, low effort, JSON schema, refusal fallback on"]
-    callClaude -->|"network, auth or rate-limit error"| apiError(["Error reported to the caller"])
-    callClaude --> stopReason{"Why did the reply stop?"}
-    stopReason -->|"refusal or max_tokens"| fallback
-    stopReason -->|"finished normally"| parseReply{"Valid JSON in the expected shape?"}
-    parseReply -->|"no"| fallback
-    parseReply -->|"yes"| coveredCheck{"covered = true?"}
-    coveredCheck -->|"no"| fallback
-    coveredCheck -->|"yes"| idCheck{"Every cited id was sent, and at least one is cited?"}
-    idCheck -->|"no"| fallback
-    idCheck -->|"yes"| amountCheck{"Every amount appears in a cited chunk or the question?"}
-    amountCheck -->|"no"| fallback
-    amountCheck -->|"yes"| answer(["Answer with citations, e.g. Page 1, Safe Deposit Locker"])
-    fallback(["Fallback: The tariff guide does not cover this. Reason and model text kept"])
-```
-
-Everything up to the Claude API call runs locally; the checks after it are plain code, so a reply
-is never shown just because the model produced it.
+The full flow, from the PDF to the response, is drawn in [From the guide to an answer](#from-the-guide-to-an-answer).
 
 **Answering.** The question goes to vector retrieval, which returns the top 8 chunks (not 3:
 customer-worded questions found the right section in the top 3 only 0.67 of the time, and 8 small
