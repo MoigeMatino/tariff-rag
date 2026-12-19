@@ -197,3 +197,20 @@ owner, who may split those values.
 
 The full-guide configuration (all 55 chunks, no retrieval) runs beside vector top-8 in every
 eval, so retrieval is always judged against the simplest alternative.
+
+## 010. One branch and pull request per milestone; the owner merges
+
+Date: 2026-12-19. Build log: [03](docs/build-log/03-api.md).
+
+Until milestone 2, every commit was pushed straight to `main`: `main` had no branch protection,
+and CLAUDE.md said to push to `origin main`. CI ran after changes had landed, not before.
+
+Chosen, from milestone 3: one branch per milestone, small commits on it, one pull request into
+`main` whose description summarises the build-log entry. CI runs on the pull request (the
+workflow already triggers on `pull_request`), and the owner reviews and merges. Claude does not
+merge or push to `main`.
+
+Why: CI gates a change before it lands rather than after; each milestone becomes one reviewable
+unit on GitHub; and the history shows a review step, which matters for a portfolio project.
+Branch protection on `main` (require a pull request and passing CI) is a repository setting for
+the owner to turn on.
