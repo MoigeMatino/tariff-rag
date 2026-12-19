@@ -1,6 +1,6 @@
 # 03. API endpoints
 
-Started and built 2026-12-19. Status: built; in review as a pull request. Branch `m3-api`, merged through a pull request (the
+Started and built 2026-12-19. Status: done. Branch `m3-api`, merged through pull request #1 (the
 first milestone to use one; DECISIONS 010).
 
 ## Plan
