@@ -185,3 +185,67 @@ def test_each_ask_logs_one_json_line_with_numbers_masked(caplog):
 )
 def test_mask_numbers_hides_long_digit_runs_but_keeps_fees(text, expected):
     assert mask_numbers(text) == expected
+
+
+# The web page (milestone 4) is served from web/ by the same app.
+
+
+def test_root_serves_the_web_page_with_security_headers():
+    client, claude = make_client()
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "Tariff guide assistant" in r.text
+    csp = r.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert claude.calls == 0
+
+
+@pytest.mark.parametrize(("path", "kind"), [("/app.js", "javascript"), ("/style.css", "text/css")])
+def test_page_assets_are_served(path, kind):
+    client, _ = make_client()
+    r = client.get(path)
+    assert r.status_code == 200
+    assert kind in r.headers["content-type"]
+
+
+def test_api_routes_still_answer_alongside_the_page():
+    client, _ = make_client()
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.get(f"/chunks/{LOCKER}").status_code == 200
+    r = client.post("/ask", json={"question": "Annual rental for a large safe deposit locker?"})
+    assert r.status_code == 200 and r.json()["fallback"] is False
+    assert "content-security-policy" in r.headers
+
+
+def test_unknown_paths_are_404_not_the_page():
+    client, _ = make_client()
+    assert client.get("/no-such-file.js").status_code == 404
+    assert client.get("/chunks/no-such-chunk").status_code == 404
+
+
+def test_api_docs_keep_working_without_the_page_policy():
+    # /docs loads Swagger UI from a CDN, which the page's policy would block.
+    client, _ = make_client()
+    r = client.get("/docs")
+    assert r.status_code == 200
+    assert "content-security-policy" not in r.headers
+
+
+def test_app_runs_without_a_web_folder(tmp_path):
+    claude = FakeClaude()
+    answerer = Answerer(BM25Retriever(CHUNKS), claude, edition="NCBA TARIFF/05/26")
+    app = create_app(answerer, CHUNKS, "NCBA TARIFF/05/26", web_dir=tmp_path / "missing")
+    client = TestClient(app)
+    assert client.get("/").status_code == 404
+    assert client.get("/health").status_code == 200
+
+
+def test_page_never_writes_server_text_as_html():
+    # Answers and chunk text come from the model and the guide; they must go in as plain text.
+    from tariff_rag.api import WEB_DIR
+
+    script = (WEB_DIR / "app.js").read_text()
+    for sink in (".innerHTML", ".outerHTML", ".insertAdjacentHTML", "document.write"):
+        assert sink not in script, sink

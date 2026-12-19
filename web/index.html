@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tariff guide assistant</title>
+  <meta name="description" content="Ask about the fees and charges in NCBA Bank Kenya's published tariff guide. Every answer cites the guide.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Tariff guide assistant</h1>
+      <p class="lede">Ask about the fees and charges in NCBA Bank Kenya's published tariff guide.
+        Every answer cites the part of the guide it came from.</p>
+      <p class="edition" id="edition">Loading the guide's edition…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="ask-form" class="ask" novalidate>
+      <label for="question" class="ask-label">Your question</label>
+      <textarea id="question" name="question" rows="3" maxlength="500" required
+        aria-describedby="question-help question-count"
+        placeholder="For example: how much is the annual rental for a large locker?"></textarea>
+      <div class="ask-meta">
+        <span id="question-help">Press Enter to ask, Shift+Enter for a new line.</span>
+        <span id="question-count" class="count">0 / 500</span>
+      </div>
+      <div class="ask-actions">
+        <button type="submit" id="ask-button">Ask</button>
+      </div>
+    </form>
+
+    <section class="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Try one of these</h2>
+      <ul>
+        <li><button type="button" class="example">How much is the annual rental for a large safe deposit locker?</button></li>
+        <li><button type="button" class="example">What do I pay for a new cheque book with 100 leaves?</button></li>
+        <li><button type="button" class="example">How much does it cost to receive money sent from another country?</button></li>
+        <li><button type="button" class="example">What is the late payment fee on a credit card?</button></li>
+      </ul>
+    </section>
+
+    <section id="result" class="result" aria-live="polite" aria-busy="false"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Answers come only from the published tariff guide and may be out of date or wrong.
+        Confirm any fee with NCBA before acting on it.</p>
+      <p>An independent portfolio project, not affiliated with or endorsed by NCBA.
+        <a href="/docs">API documentation</a></p>
+    </div>
+  </footer>
+
+  <template id="answer-template">
+    <article class="answer">
+      <h2 class="answer-title">Answer</h2>
+      <p class="answer-text"></p>
+      <div class="sources">
+        <h3>Sources in the guide</h3>
+        <p class="sources-help">Select a source to see the text the answer was checked against.</p>
+        <ul class="citations"></ul>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
