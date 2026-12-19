@@ -4,7 +4,8 @@ Project rules for Claude Code. Read this before doing anything in this repo.
 
 ## What this is
 
-A question-answering assistant over Co-op Bank Kenya's published tariff guide. It answers with
+A question-answering assistant over NCBA Bank Kenya's published tariff guide (it started on
+Co-op Bank's guide; see `docs/build-log/00-switch-to-ncba.md`). It answers with
 citations to the source, falls back when the answer is not in the guide, and is measured by an
 automated evaluation. It is a portfolio project, so clarity of code and honesty of results matter
 more than cleverness.

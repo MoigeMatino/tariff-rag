@@ -38,7 +38,7 @@ git history.
 | # | Entry | Status |
 |---|---|---|
 | 0 | [Switch the source to NCBA Bank Kenya](00-switch-to-ncba.md) | done; owner review pending |
-| 1 | Answer generation with citation checks | planned |
+| 1 | [Answer generation with citation checks](01-answer-generation.md) | in progress |
 | 2 | Answer-level evaluation | planned |
 | 3 | API endpoints | planned |
 | 4 | Front end | planned |
