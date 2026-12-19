@@ -1,9 +1,9 @@
 # tariff-rag
 
 Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval,
-a retrieval eval, answer generation with checked citations and fallback, an answer-level eval
-and an HTTP API are built; the answer eval has not been run against Claude yet, and the front
-end and deployment are not built. See [Status](#status) and the [build log](docs/build-log/README.md).
+a retrieval eval, answer generation with checked citations and fallback, an answer-level eval,
+an HTTP API and a web page are built; the answer eval has not been run against Claude yet, and
+the service is not deployed. See [Status](#status) and the [build log](docs/build-log/README.md).
 
 A question-answering assistant over NCBA Bank Kenya's published tariff guide. The goal: answer
 questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with the fee, a
@@ -46,10 +46,10 @@ flowchart LR
     llm --> checks["Citation, amount and fallback checks"]
     checks --> ask["make ask"]
     checks --> api["API: POST /ask, GET /chunks, GET /health"]
-    api -.-> web["Web front end (planned)"]
+    api --> web["Web page at /, served by the API"]
 ```
 
-Solid lines are built. Dotted lines are planned.
+The dotted line is a check on the transcript, not part of the path an answer takes.
 
 ### From the guide to an answer
 
@@ -72,7 +72,7 @@ flowchart TD
     end
 
     subgraph perQuestion["3. For every question: answer it"]
-        userInput(["User sends a question: POST /ask or make ask today; web page planned"]) --> guards{"Question 1 to 500 characters, client under its rate limit, daily budget left?"}
+        userInput(["User asks on the web page, which calls POST /ask; or calls the API or make ask directly"]) --> guards{"Question 1 to 500 characters, client under its rate limit, daily budget left?"}
         guards -->|"no"| refused(["422, 429 or 503 response; Claude is not called"])
         guards -->|"yes"| embedQuestion["Embed the question with bge-small"]
         embedQuestion --> search["Find the 8 chunks closest to the question"]
@@ -84,7 +84,7 @@ flowchart TD
         replyCheck -->|"yes"| coveredCheck{"Model says the chunks cover the question?"}
         coveredCheck -->|"yes"| idCheck{"Every cited chunk was sent, and at least one is cited?"}
         idCheck -->|"yes"| amountCheck{"Every amount in the answer appears in a cited chunk or the question?"}
-        amountCheck -->|"yes"| answer(["Response: the answer with citations, such as Page 1, Safe Deposit Locker"])
+        amountCheck -->|"yes"| answer(["Response: the answer with citations, such as Page 1, Safe Deposit Locker; the page fetches GET /chunks for each one it shows"])
         hasChunks -->|"no"| fallback
         replyCheck -->|"no"| fallback
         coveredCheck -->|"no"| fallback
@@ -261,6 +261,25 @@ Settings, from the environment: `TARIFF_RATE_LIMIT_PER_MINUTE` (default 10 per c
 `TARIFF_DAILY_BUDGET_USD` (default 2.00, estimated from token counts). Both are held in memory,
 so they apply per instance and reset on restart.
 
+## Web page
+
+`web/`, built in [build log 04](docs/build-log/04-front-end.md): plain HTML, CSS and JavaScript,
+served by the API at `/` (`make serve`, then open `http://localhost:8000/`). No framework, no
+build step.
+
+- Ask a question (up to 500 characters) or pick an example; the example fills the box rather than
+  asking, since every question is a paid call.
+- An answer shows its citations as buttons. Selecting one loads `GET /chunks/{id}` and shows the
+  exact text the answer was checked against, so a reader can confirm the figure.
+- The three fallback kinds get their own messages: the guide does not cover it, the question was
+  not answered, or no answer could be checked. Rate limits, an unavailable service and invalid
+  questions each get a plain message.
+- Text from the server goes into the page as text, never as HTML, and a Content-Security-Policy
+  header lets the page run only its own script (a test checks the first; `/docs` is exempt from
+  the second because it loads Swagger UI from a CDN).
+- The footer says answers come only from the published guide, to confirm fees with NCBA, and that
+  the project is independent of NCBA. The page uses neutral colours, not the bank's branding.
+
 ## Guardrails
 
 - Every amount in an answer must appear in a chunk it cites; otherwise fall back.
@@ -335,14 +354,17 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
   and latency, for vector top-8 against the full guide.
 - The API: `POST /ask`, `GET /chunks/{id}`, `GET /health`, with input limits, a rate limit, a
   daily spending cap, clean error responses and masked request logs. `make serve`.
-- 116 tests and CI running lint and tests. The answering and API tests use a fake Claude client;
+- The web page at `/`: questions, answers with expandable sources, a message for each fallback
+  kind and error, and security headers.
+- 124 tests and CI running lint and tests. The answering and API tests use a fake Claude client;
   no test calls Claude.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))
 
 - A live run of the answer eval (needs API credentials). Answers have not been scored yet.
 - Hybrid retrieval.
-- A web front end and deployment.
+- Deployment.
+- Highlighting the cited region on an image of the poster (the API already returns it).
 
 ## Run it
 
@@ -360,7 +382,7 @@ make eval-retrieval     # BM25 vs vector; downloads bge-small (~130 MB) on first
 make ask Q="How much is the annual rental for a large locker?"   # calls the Claude API
 make eval-answers ARGS=--dry-run   # calls, tokens and cost of a full answer eval, no API calls
 make eval-answers                   # 60 API calls, about $1-2
-make serve                          # the API on localhost:8000, docs at /docs
+make serve                          # the web page at localhost:8000, API docs at /docs
 ```
 
 Design decisions and the evidence behind them are in [DECISIONS.md](DECISIONS.md). The story of

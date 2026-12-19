@@ -1,6 +1,6 @@
 # 04. Front end
 
-Started 2026-12-19. Status: planned. Branch `m4-web`.
+Started and built 2026-12-19. Status: built; in review as a pull request. Branch `m4-web`.
 
 ## Plan
 
@@ -46,3 +46,90 @@ real check in a browser once credentials are set up.
 region, but showing it needs the PDF or page images, and the PDF stays out of the repository.
 
 **Docs:** this entry, DECISIONS 012, the README (front end section, diagrams, run instructions).
+
+## What we did
+
+1. Wrote this plan (`008db21`) and marked milestone 3 as merged in the index.
+2. Built the page and wired it into the API (`2b82cc3`):
+   - `web/index.html`, `web/app.js`, `web/style.css` and a small `web/favicon.svg`.
+   - `api.py`: `create_app` takes a `web_dir` (default `web/`) and mounts it at `/` after the API
+     routes; a middleware adds the security headers to every response except `/docs` and
+     `/redoc`. If the folder is missing the API still runs, without the page.
+   - 8 new tests in `tests/test_api.py`.
+3. Checked the page in a real browser (below), fixed the two problems it found, and checked again.
+4. Documented it: README (Web page section, diagrams, Status, Run it), DECISIONS 012, this entry.
+
+## Why
+
+The reasons for the main choices (plain files, same origin, text-only rendering, the page
+policy, examples that do not ask, the neutral look) are in DECISIONS 012. Two smaller ones:
+
+- **Enter asks, Shift+Enter adds a line.** Questions are one line almost always; a textarea is
+  still used so a long question wraps and stays readable.
+- **Sources are collapsed until selected.** The answer stays the first thing a reader sees; the
+  source text is one click away, and fetched only when wanted (and then cached).
+
+## How
+
+```bash
+make serve            # then open http://localhost:8000/
+make check            # includes the page tests
+```
+
+The page needs no build. To change it, edit the files in `web/` and reload.
+
+## Results
+
+`make check`: 124 passed (116 before), lint clean. The new tests cover: `/` serves the page with
+the security headers and calls no model; `app.js` and `style.css` are served with the right
+types; `/ask`, `/chunks` and `/health` still work with the page mounted; unknown paths are 404;
+`/docs` works and has no page policy; the app runs without a `web/` folder; and `app.js` never
+writes server text as HTML.
+
+**Browser check.** No test sees the page as a reader does, so I drove headless Chrome over its
+DevTools protocol against two servers: `make serve` (real retrieval, no API credentials) and a
+scratch copy of the app using the tests' fake Claude client with a rate limit of 4 a minute.
+Neither script is committed. What happened:
+
+| State | Result |
+|---|---|
+| Page load | edition "NCBA TARIFF/05/26" shown from `/health` |
+| Example question | fills the box (62 / 500); nothing is asked |
+| Answer | answer text and a "Page 1, Safe Deposit Locker" source; selecting it shows the chunk text with "Safe Deposit Locker, page 1 of the guide" |
+| Phone width (390 px) | single column, full-width Ask button, source text wraps |
+| `not_covered` | "The guide doesn't cover this" in the amber fallback style |
+| `unverified` (answer with an amount not in its source) | "No answer we could check" |
+| 5th question in a minute | "Please wait and try again in 54 seconds." from `Retry-After` |
+| Blank question | "Type a question first"; no request sent |
+| Real server, no credentials | "Service unavailable"; the button returns to "Ask" |
+| Console | no script errors, no policy violations |
+
+Two problems found and fixed:
+
+- The question box touched the header: the `.wrap` class reset `main`'s top and bottom padding.
+  Fixed with a more specific selector.
+- Two 404s in the console: the browser asks for a favicon. Added `favicon.svg`.
+
+Not checked: a real Claude answer in the page (no credentials here), and screen readers in
+practice. The page has a labelled input, `aria-live` on the result, `aria-expanded` on sources
+and visible focus rings, but it has not been tried with a screen reader.
+
+## Learnings
+
+- A browser check earned its place: tests passed throughout, and still missed a layout bug and
+  the favicon 404s. Headless Chrome plus a fake Claude client checks every state, error states
+  included, for free.
+- A Content-Security-Policy and FastAPI's `/docs` conflict, because Swagger UI loads from a CDN.
+  Exempting the docs paths was simpler than serving Swagger locally.
+- My first "no innerHTML" test failed on the code comment that explains the rule. Testing for
+  the property access (`.innerHTML`) rather than the word fixed it.
+
+## Open items
+
+- **Owner:** once credentials are set up, run `make serve`, open `http://localhost:8000/` and ask
+  a few real questions, including one the guide does not cover.
+- **Owner:** review and merge the pull request.
+- **Later:** highlight the cited region on an image of the poster.
+- **Milestone 5:** the page is served by the same container as the API, so deploying the API
+  deploys the page. `WEB_DIR` is found relative to the source tree; the Docker image must keep
+  `web/` beside `src/`.

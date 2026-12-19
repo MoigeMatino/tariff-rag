@@ -240,3 +240,33 @@ and Claude client are built once at startup.
 Rejected for now: authentication for callers (the guide is public, and the limits bound the
 cost); async endpoints (the Claude SDK client in use is synchronous and FastAPI runs sync
 endpoints in a thread pool, which is enough at this scale).
+
+## 012. Front end: plain files served by the API, text-only rendering, a strict page policy
+
+Date: 2026-12-19. Build log: [04](docs/build-log/04-front-end.md).
+
+Chosen: one page of plain HTML, CSS and JavaScript in `web/`, served by the API itself with
+FastAPI's `StaticFiles`, mounted after the API routes so they match first.
+
+- **No framework, no build step.** The page has one form, one result area and a list of sources.
+  A framework would add a Node toolchain, a build to run before every deploy, and dependencies to
+  keep patched, for no visible gain at this size.
+- **Same origin as the API.** One server, one deploy, and no CORS configuration to get wrong.
+- **Server text is inserted as text.** Answers come from a model and chunk text from a document;
+  both go in with `textContent`. A test fails if `app.js` uses `innerHTML` or similar, so a later
+  change cannot quietly open an injection path.
+- **A strict Content-Security-Policy** on every response: the page runs only its own script and
+  styles and connects only to its own server. FastAPI's `/docs` is exempt, because Swagger UI
+  loads from a CDN; the alternative, serving Swagger's files locally, is not worth it for a
+  developer page.
+- **Examples fill the box instead of asking.** Each question is a paid Claude call; a click on an
+  example should not spend money until the reader presses Ask.
+- **Neutral look and an independence note.** The page names NCBA as the source of the guide but
+  does not use its colours or logo, and says it is not affiliated with the bank, so nobody takes
+  it for an official NCBA service.
+
+Rejected for now: showing the cited region on an image of the poster. The API returns the region
+already, but drawing it needs the PDF or rendered page images in the deployed service, and the
+PDF is kept out of the repository. JavaScript unit tests were also left out: they need a Node
+toolchain, and the script's logic is thin. It was checked instead by driving headless Chrome
+through every state (build log 04).

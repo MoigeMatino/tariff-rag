@@ -41,6 +41,6 @@ git history.
 | 1 | [Answer generation with citation checks](01-answer-generation.md) | built; live run pending credentials |
 | 2 | [Answer-level evaluation](02-answer-eval.md) | built; live run pending credentials |
 | 3 | [API endpoints](03-api.md) | done; merged in pull request #1 |
-| 4 | [Front end](04-front-end.md) | in progress |
+| 4 | [Front end](04-front-end.md) | built; pull request open |
 | 5 | Docker and deployment | planned |
 | 6 | Write-up | planned |
