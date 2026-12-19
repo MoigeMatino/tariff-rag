@@ -144,3 +144,34 @@ Retrieval on NCBA (draft keys, 55 chunks), hit@1 / hit@3: poster-worded BM25 0.9
 A score threshold still cannot detect fallback questions (vector: fallback up to 0.731, answerable
 down to 0.720). Customer-worded retrieval is much weaker than on Co-op's 11 chunks, which makes
 hybrid search and the full-context baseline worth testing in later milestones.
+
+## 008. Answer with Claude Opus 5.5 in a fixed JSON shape; check citations and amounts in code
+
+Date: 2026-12-19. Build log: [01](docs/build-log/01-answer-generation.md).
+
+Chosen: the top 8 vector-retrieved chunks go to Claude Opus 5.5 at low effort, which replies
+through structured output in a fixed shape (`covered`, `answer`, `citations`). Plain code then
+checks the reply: cited ids must be among the chunks sent, a non-fallback answer must cite at least
+one, and every amount in the answer must appear in a cited chunk or in the question. Any failure,
+a "not covered" reply, a refusal, or a cut-off or malformed reply becomes the fallback answer, with
+the reason kept. The API's server-side refusal fallback (`fallbacks: "default"`) is on.
+
+Why 8 chunks, not 3: on NCBA, customer-worded questions had the right section in the top 3 only
+0.67 of the time (vector). Chunks are at most 277 tokens, so 8 cost little. Milestone 2 measures
+whether 8 is right, against the full-context baseline.
+
+Why low effort: each question is a lookup over a few excerpts, not a reasoning task. Opus 5.5
+cannot turn thinking off; effort is the only control, and its default (medium) is more than this
+needs. Milestone 2 measures whether low holds up.
+
+Why check amounts in code: a wrong fee is the costly failure for this assistant, and a model's
+own claim that it quoted the source is not evidence. The check is deliberately generous about
+what counts as backing (any number in a cited chunk or the question) and strict about what
+counts as an amount (a figure after a currency, a percentage, or any number of three or more
+digits). Small bare numbers ("first 10 transactions") are not checked, a known gap. Answers built
+from all 25 answerable eval keys pass the check (no false fallbacks on correct answers).
+
+Rejected: the API's built-in citations on document blocks, which cannot be combined with
+structured output, and would give character spans rather than chunk ids the front end can link.
+Rejected: a free-text reply with a fallback sentinel string, which needs parsing and fails
+silently when the model varies the wording.

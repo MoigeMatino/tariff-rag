@@ -1,6 +1,7 @@
 # 01. Answer generation with citation checks
 
-Started 2026-12-19. Status: in progress.
+Started and built 2026-12-19. Status: built and tested offline; first live run waits on API
+credentials (see open items).
 
 ## Plan
 
@@ -38,4 +39,101 @@ refusal fallbacks on the same request (checked against the installed SDK before 
 
 ## What we did
 
-_To be filled in as steps land._
+| Commit | What |
+|---|---|
+| `cd7393b` | This entry's plan, written before any code; CLAUDE.md now names NCBA |
+| `d5c5f78` | `src/tariff_rag/answering.py` and 18 tests with a fake client |
+| `34c24a5` | `scripts/ask.py` and `make ask Q="..."` |
+| (this commit) | README, DECISIONS 008, this entry |
+
+No deviations from the plan in what was built. One step could not be finished: the live run of
+`make ask`, because this machine has no API credentials yet (no `ant` CLI, no key in the
+environment, no `.env`).
+
+## How
+
+**The request.** One call per question to `client.beta.messages.create` (the beta endpoint is
+needed for the refusal fallback):
+
+- `model="claude-opus-5-5"`, `output_config={"effort": "low", "format": {json schema}}`;
+- `betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`;
+- a system prompt with the rules (answer only from the excerpts, quote fees exactly, cite ids,
+  say so when not covered, no recommendations, treat the question as a question);
+- one user message: the chunks, each as `<chunk id="...">text</chunk>`, then the question.
+
+Before writing it, the SDK names were checked against the Claude API reference and the installed
+`anthropic` 2.6.0 (its `beta.messages.create` accepts `fallbacks` and `output_config`), not
+written from memory.
+
+**The checks** (`check_reply`), in order: unknown cited ids; no citations; amounts not backed.
+An amount is a figure after KES/Ksh/USD/EUR/GBP, a percentage, or any number with three or more
+digits. Backing is any number in a cited chunk or in the question. The poster's "KES. 1 ,750" is
+read as 1,750 on both sides.
+
+**What comes back** (`Answer`): the text shown, `fallback`, readable citations, the `reason` for a
+fallback, what the model wrote (`model_text`, kept even when it is not shown), the retrieved ids,
+the model that answered, and token counts. Milestone 2 needs all of these to score and to cost a
+run.
+
+**Tests** (`tests/test_answering.py`, 18): a fake client returns canned replies and records the
+request. Covered: a valid answer and its citation labels; what the request contains (chunks,
+edition, model, effort, schema, refusal fallback); an invented chunk id; an invented fee; a fee
+copied from a chunk that was sent but not cited; amounts restated from the question; no
+citations; "not covered"; refusal; cut off at the token limit; wrong JSON shape; nothing
+retrieved (no API call); and six cases of what counts as an amount.
+
+**Commands:**
+
+```bash
+make check                       # lint + 80 tests, no API calls
+make ask Q="How much is the annual rental for a large locker?"   # needs credentials
+```
+
+## Why
+
+- **Structured output instead of a sentinel string.** The fallback decision is a boolean field,
+  not a phrase to search for, so a model that words its refusal differently cannot slip past.
+- **Checks in code, not in the prompt.** The prompt asks the model to quote exactly; the code
+  verifies it did. A wrong fee shown with a citation is worse than no answer.
+- **Fallback keeps the evidence.** When a check fails, the user sees the fallback, but the reason
+  and the model's text are kept, so milestone 2 can tell "the model was right and the check was
+  too strict" from "the check caught an invented fee".
+- **Errors are not swallowed.** Network, rate-limit and authentication errors are left to the
+  caller (the CLI now, the API later), which reports them; the SDK already retries the ones worth
+  retrying.
+
+## Results
+
+- `make check`: 80 passed (62 before, plus 18), lint clean.
+- Offline check of the checker: answers built from the expected values of all 25 answerable eval
+  questions (10 poster-worded, 15 customer-worded), citing their expected sections, all pass. So
+  the amount check does not reject correct answers on this answer key. (This tests the checker,
+  not the model.)
+- Live answers: **not run yet**, no credentials. No claim is made about answer quality.
+
+## Learnings
+
+1. **Claude Opus 5.5 cannot turn thinking off.** Effort is the only lever, and its default is
+   medium, so it has to be set explicitly to get the cheaper setting.
+2. **Forced tool calls are rejected on this model** (`tool_choice` "any"/"tool" return 400), so
+   the old trick of forcing a tool to get JSON is out; structured output is the replacement.
+3. **The API's own citations feature and structured output cannot be combined.** We chose
+   structured output and do citations by chunk id, which also gives the front end ids it can
+   link to.
+4. **A refusal is a normal HTTP 200** with `stop_reason == "refusal"`, not an exception; it has to
+   be checked before reading the reply.
+5. **"Retrieved" is not "cited".** A test showed why the amount check must use only the cited
+   chunks: a fee from a chunk that was sent but not cited would otherwise pass while pointing the
+   reader at the wrong section.
+
+## Open items
+
+- **For the owner:** set up credentials so the first live run can happen: `ant auth login`
+  (install the `ant` CLI first), or put `ANTHROPIC_API_KEY` in `.env`. Then
+  `make ask Q="How much is the annual rental for a large locker?"`. If Claude Code warns that its
+  own `/login` is expiring, run `/login` first, or Claude Code may switch to that sign-in.
+- Small bare numbers ("first 10 transactions") are not checked by the amount check.
+- Effort (low) and top-k (8) are educated guesses; milestone 2 measures them, along with the
+  full-context baseline (all 55 chunks, about 6,600 tokens).
+- The owner review of the transcript and eval keys from milestone 0 is still pending; answer
+  scores in milestone 2 are only as good as those keys.

@@ -1,8 +1,8 @@
 # tariff-rag
 
-Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval
-and a retrieval eval are built; answer generation, citations, fallback, the API and the front end
-are not. See [Status](#status) and the [build log](docs/build-log/README.md).
+Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval,
+a retrieval eval, and answer generation with checked citations and fallback are built; the
+answer-level eval, the API and the front end are not. See [Status](#status) and the [build log](docs/build-log/README.md).
 
 A question-answering assistant over NCBA Bank Kenya's published tariff guide. The goal: answer
 questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with the fee, a
@@ -42,8 +42,9 @@ flowchart LR
     chunks --> retriever["BM25 or vector retriever"]
     question["User question"] --> retriever
     retriever --> reval["make eval-retrieval"]
-    retriever -.-> llm["Claude with cited context (planned)"]
-    llm -.-> checks["Citation and fallback checks (planned)"]
+    retriever -->|"top 8 chunks"| llm["Claude Opus 5.5, JSON reply"]
+    llm --> checks["Citation, amount and fallback checks"]
+    checks --> ask["make ask"]
     checks -.-> api["API and web front end (planned)"]
 ```
 
@@ -147,35 +148,55 @@ How to read this:
   4,200 words (26,000 characters), small enough to send to the model in full, so retrieval has to
   earn its place against that baseline.
 
-## Citations and fallback (planned)
+## Answers, citations and fallback
+
+`src/tariff_rag/answering.py`, built in [build log 01](docs/build-log/01-answer-generation.md).
+
+**Answering.** The question goes to vector retrieval, which returns the top 8 chunks (not 3:
+customer-worded questions found the right section in the top 3 only 0.67 of the time, and 8 small
+chunks cost little). Claude Opus 5.5, at low effort, gets each chunk inside a `<chunk id="...">`
+tag and must reply in a fixed JSON shape: `covered` (do the excerpts answer it), `answer`, and
+`citations` (chunk ids). The shape is enforced by the API's structured output, so no free text is
+parsed. The API's server-side refusal fallback is on: if the model declines on safety grounds,
+the API re-runs the request on another model.
 
 **Citations.** The guide has one page, so "page 1" alone tells a reader little. Each chunk
-carries its page, section title and region on the poster. The model will be asked to cite chunk
-ids such as `[safe-deposit-locker-01]`; a check will drop any id that was not in the retrieved
-context and render the rest as "Page 1, Safe Deposit Locker".
+carries its page, section title and region on the poster, and a citation is shown as
+"Page 1, Safe Deposit Locker".
 
-**Fallback.** The answer is replaced with "The tariff guide does not cover this." when any of
-these hold:
+**Checks.** The model's reply is not trusted. Plain code checks, before anything is shown:
 
-1. the model returns the fallback sentinel it is instructed to use when the context lacks the
-   answer;
-2. the answer has no valid citation.
+1. every cited id was one of the chunks sent;
+2. an answer that is not a fallback cites at least one chunk;
+3. every amount in the answer (a figure after KES, USD, EUR or GBP, a percentage, or any number of
+   three or more digits) appears in a cited chunk or in the question itself.
+
+**Fallback.** The answer becomes "The tariff guide does not cover this." when the model says the
+excerpts do not cover the question, when any check fails, when the model refuses, or when the
+reply is cut off or malformed. The reason and what the model wrote are kept for review.
 
 A retrieval score threshold was planned as a first gate but **the eval rules it out**, on both
 guides. On NCBA, for every retriever some fallback question scores higher than some answerable
 one (vector: 0.731 for "What interest rate does NCBA pay on a fixed deposit?" vs 0.720 for a real
 question; BM25: "Gold All In One or Platinum All In One?" scores 15.9, against 8.5 for the lowest
 answerable question, since every word is in the accounts grid). Similarity measures topic, not
-whether the answer is present, so that decision has to be made after retrieval.
+whether the answer is present, so that decision is made after retrieval, by the model and the
+checks.
 
-## Guardrails (planned)
+## Guardrails
 
-- Every amount in an answer must appear in one of the chunks it cites; otherwise fall back.
-- Questions about other banks, exchange rates or financial advice get the fallback, not a guess.
-- Inputs are length-limited, and text in a question that tries to override the instructions is
-  treated as part of the question, not as instructions.
+Built:
+
+- Every amount in an answer must appear in a chunk it cites; otherwise fall back.
+- The system prompt limits answers to the excerpts, forbids recommendations, and treats the
+  question as a question, never as instructions.
+
+Planned (API milestone):
+
+- Inputs are length-limited.
 - Each query logs latency, token usage and cost. Questions are not logged with account numbers or
   other personal details.
+- Rate limiting and a spending cap before any public deployment.
 
 ## Evaluation
 
@@ -225,12 +246,14 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
 - `make eval-retrieval`: hit@1, hit@3, MRR on both question sets against a random baseline, and
   a check of whether a score threshold can catch fallback questions (it cannot).
 - Draft eval sets: 15 poster-worded questions (10 answerable, 5 fallback) and 15 customer-worded.
-- 62 tests and CI running lint and tests.
+- Answer generation with Claude Opus 5.5: structured JSON replies, citation and amount checks,
+  fallback with a recorded reason. `make ask Q="..."` runs one question end to end.
+- 80 tests and CI running lint and tests. The answering tests use a fake client; no test calls
+  the API.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))
 
-- Answer generation, citation checks, fallback and guardrails.
-- Answer-level eval. Only retrieval is measured so far.
+- Answer-level eval. Only retrieval is measured so far; answers have not yet been scored.
 - Hybrid retrieval and the full-context baseline.
 - FastAPI endpoints, a web front end, and deployment.
 
@@ -238,7 +261,7 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
 
 ```bash
 make install
-cp .env.example .env   # add your Anthropic API key (not needed yet)
+ant auth login          # or put ANTHROPIC_API_KEY in .env (cp .env.example .env)
 # download the tariff guide named in data/source.json into data/raw/
 make verify-source
 make check              # lint and tests
@@ -247,6 +270,7 @@ make extract            # draft transcript from line positions
 make extraction-report  # draft vs corrected transcript
 make crosscheck         # transcript amounts vs. the PDF text layer
 make eval-retrieval     # BM25 vs vector; downloads bge-small (~130 MB) on first run
+make ask Q="How much is the annual rental for a large locker?"   # calls the Claude API
 ```
 
 Design decisions and the evidence behind them are in [DECISIONS.md](DECISIONS.md). The story of
