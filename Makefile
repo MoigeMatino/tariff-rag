@@ -1,4 +1,4 @@
-.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask check
+.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers check
 
 install:
 	uv sync
@@ -27,6 +27,9 @@ crosscheck: verify-source
 
 eval-retrieval:
 	uv run python scripts/eval_retrieval.py
+
+eval-answers:
+	uv run python scripts/eval_answers.py $(ARGS)
 
 ask:
 	uv run python scripts/ask.py "$(Q)"
