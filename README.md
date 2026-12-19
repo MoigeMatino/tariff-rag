@@ -152,6 +152,34 @@ How to read this:
 
 `src/tariff_rag/answering.py`, built in [build log 01](docs/build-log/01-answer-generation.md).
 
+### How one request flows
+
+```mermaid
+flowchart TD
+    q(["Question: make ask today, POST /ask later"]) --> embed["Embed the question with bge-small"]
+    embed --> search["Vector search over 55 chunks, keep the top 8"]
+    search --> any{"Any chunks?"}
+    any -- no --> fb
+    any -- yes --> prompt["Build the request: rules in the system prompt, each chunk in a chunk tag, then the question"]
+    prompt --> api["Claude API: Opus 5.5, low effort, JSON schema, refusal fallback on"]
+    api -- "network, auth or rate-limit error" --> err(["Error reported to the caller"])
+    api --> stop{"stop_reason"}
+    stop -- "refusal or max_tokens" --> fb
+    stop -- end_turn --> parse{"Valid JSON in the expected shape?"}
+    parse -- no --> fb
+    parse -- yes --> covered{"covered = true?"}
+    covered -- no --> fb
+    covered -- yes --> ids{"Every cited id was sent, and at least one is cited?"}
+    ids -- no --> fb
+    ids -- yes --> amounts{"Every amount appears in a cited chunk or the question?"}
+    amounts -- no --> fb
+    amounts -- yes --> ok(["Answer with citations, e.g. Page 1, Safe Deposit Locker"])
+    fb(["Fallback: The tariff guide does not cover this. Reason and model text kept"])
+```
+
+Everything up to the Claude API call runs locally; the checks after it are plain code, so a reply
+is never shown just because the model produced it.
+
 **Answering.** The question goes to vector retrieval, which returns the top 8 chunks (not 3:
 customer-worded questions found the right section in the top 3 only 0.67 of the time, and 8 small
 chunks cost little). Claude Opus 5.5, at low effort, gets each chunk inside a `<chunk id="...">`
