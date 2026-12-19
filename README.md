@@ -157,25 +157,25 @@ How to read this:
 
 ```mermaid
 flowchart TD
-    q(["Question: make ask today, POST /ask later"]) --> embed["Embed the question with bge-small"]
+    question(["Question: make ask today, POST /ask later"]) --> embed["Embed the question with bge-small"]
     embed --> search["Vector search over 55 chunks, keep the top 8"]
-    search --> any{"Any chunks?"}
-    any -- no --> fb
-    any -- yes --> prompt["Build the request: rules in the system prompt, each chunk in a chunk tag, then the question"]
-    prompt --> api["Claude API: Opus 5.5, low effort, JSON schema, refusal fallback on"]
-    api -- "network, auth or rate-limit error" --> err(["Error reported to the caller"])
-    api --> stop{"stop_reason"}
-    stop -- "refusal or max_tokens" --> fb
-    stop -- end_turn --> parse{"Valid JSON in the expected shape?"}
-    parse -- no --> fb
-    parse -- yes --> covered{"covered = true?"}
-    covered -- no --> fb
-    covered -- yes --> ids{"Every cited id was sent, and at least one is cited?"}
-    ids -- no --> fb
-    ids -- yes --> amounts{"Every amount appears in a cited chunk or the question?"}
-    amounts -- no --> fb
-    amounts -- yes --> ok(["Answer with citations, e.g. Page 1, Safe Deposit Locker"])
-    fb(["Fallback: The tariff guide does not cover this. Reason and model text kept"])
+    search --> hasChunks{"Any chunks?"}
+    hasChunks -->|"no"| fallback
+    hasChunks -->|"yes"| buildRequest["Build the request: rules in the system prompt, each chunk in a chunk tag, then the question"]
+    buildRequest --> callClaude["Claude API: Opus 5.5, low effort, JSON schema, refusal fallback on"]
+    callClaude -->|"network, auth or rate-limit error"| apiError(["Error reported to the caller"])
+    callClaude --> stopReason{"Why did the reply stop?"}
+    stopReason -->|"refusal or max_tokens"| fallback
+    stopReason -->|"finished normally"| parseReply{"Valid JSON in the expected shape?"}
+    parseReply -->|"no"| fallback
+    parseReply -->|"yes"| coveredCheck{"covered = true?"}
+    coveredCheck -->|"no"| fallback
+    coveredCheck -->|"yes"| idCheck{"Every cited id was sent, and at least one is cited?"}
+    idCheck -->|"no"| fallback
+    idCheck -->|"yes"| amountCheck{"Every amount appears in a cited chunk or the question?"}
+    amountCheck -->|"no"| fallback
+    amountCheck -->|"yes"| answer(["Answer with citations, e.g. Page 1, Safe Deposit Locker"])
+    fallback(["Fallback: The tariff guide does not cover this. Reason and model text kept"])
 ```
 
 Everything up to the Claude API call runs locally; the checks after it are plain code, so a reply

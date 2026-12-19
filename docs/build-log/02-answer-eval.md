@@ -78,6 +78,13 @@ fallback node, which keeps the reason. The diagram could not be rendered locally
 (rendering it needs a tool download that was not approved), so it was written to GitHub's
 Mermaid syntax and should be checked once on GitHub.
 
+That check failed: GitHub showed "Unable to render rich display". The cause was the edge
+`stop -- end_turn --> parse`. Mermaid reads unquoted edge text starting with `end` as its `end`
+keyword (which closes a block), so the whole diagram failed to parse. Fixed by writing every edge
+label in the quoted form `-->|"label"|`, as the architecture diagram already did, renaming short
+node ids (`stop`, `any`, `ok`) to descriptive ones, and labelling the edge "finished normally"
+instead of `end_turn`.
+
 **Scoring** (`answer_eval.py`), pure functions:
 
 - `normalise`: lowercase; "KES." / "KES" / "Ksh" / "Kshs" become "kes"; "1 ,750" and "1,750"
@@ -149,7 +156,9 @@ make eval-answers                   # the real run, needs credentials
    matcher is free and found three entries that would have looked like model errors.
 3. **Write the expensive path's last step first in a test.** The report writer runs only after 60
    paid calls; testing it on fake results means a formatting bug cannot waste a run.
-4. **A dry run is cheap insurance.** It counts calls and tokens from the real retrieval, so the
+4. **In Mermaid, quote every edge label.** Unquoted text starting with `end` breaks the whole
+   diagram, and GitHub only says "Unable to render rich display", not where.
+5. **A dry run is cheap insurance.** It counts calls and tokens from the real retrieval, so the
    cost is known before anything is spent.
 
 ## Open items
@@ -159,5 +168,5 @@ make eval-answers                   # the real run, needs credentials
 - **For the owner:** decide on q09, c07, c08: split the shorthand values (for example
   `["0.5%", "KES 2,000"]`), or keep them strict. Either way, the change is yours to make in
   `eval/`; I will not edit it.
-- Check the request-flow diagram renders on GitHub.
+- Confirm the fixed request-flow diagram renders on GitHub.
 - The milestone 0 review of the transcript and eval keys is still pending.
