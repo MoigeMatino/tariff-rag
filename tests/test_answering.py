@@ -72,8 +72,8 @@ def test_a_checked_answer_comes_back_with_readable_citations():
     )
     assert not result.fallback and result.reason is None
     assert result.text == "The annual rental for a large locker is KES. 5,500."
-    assert [(c.chunk_id, c.label) for c in result.citations] == [
-        (LOCKER, "Page 1, Safe Deposit Locker")
+    assert [(c.chunk_id, c.section_id, c.label) for c in result.citations] == [
+        (LOCKER, "safe-deposit-locker", "Page 1, Safe Deposit Locker")
     ]
     assert result.retrieved == [LOCKER, CHEQUE]
     assert (result.input_tokens, result.output_tokens) == (1200, 80)

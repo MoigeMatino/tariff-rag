@@ -93,3 +93,19 @@ class VectorRetriever:
             return []
         scores = self._matrix @ self.embedder.embed_query(query)
         return top_k(self.chunks, scores, k)
+
+
+class FullContextRetriever:
+    """Returns every chunk, in poster order, whatever the question.
+
+    The "no retrieval" baseline: the whole guide is small enough to send in full, so retrieval
+    has to beat this to earn its place. Scores are all 1.0 and mean nothing.
+    """
+
+    name = "full-context"
+
+    def __init__(self, chunks: Sequence[Chunk]):
+        self.chunks = list(chunks)
+
+    def search(self, query: str, k: int = 3) -> list[Hit]:
+        return [Hit(c, 1.0) for c in self.chunks]

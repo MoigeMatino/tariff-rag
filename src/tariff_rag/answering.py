@@ -19,6 +19,7 @@ report them. The SDK already retries the ones worth retrying.
 
 import json
 import re
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -76,6 +77,7 @@ class ModelReply(BaseModel):
 @dataclass(frozen=True)
 class Citation:
     chunk_id: str
+    section_id: str
     label: str  # e.g. "Page 1, Safe Deposit Locker"
 
 
@@ -91,6 +93,7 @@ class Answer:
     model: str | None = None  # the model that produced the reply
     input_tokens: int = 0
     output_tokens: int = 0
+    latency_s: float = 0.0  # time spent in the API call
 
 
 # Amounts: a number after a currency word, a percentage, or any number of three or more digits.
@@ -173,6 +176,7 @@ class Answerer:
         if not sent:
             return Answer(text=FALLBACK_TEXT, fallback=True, reason="nothing retrieved", **base)
 
+        started = time.perf_counter()
         response = self.client.beta.messages.create(
             model=self.model,
             max_tokens=MAX_TOKENS,
@@ -191,6 +195,7 @@ class Answerer:
             ],
         )
         base |= {
+            "latency_s": round(time.perf_counter() - started, 2),
             "model": getattr(response, "model", None),
             "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens,
@@ -221,7 +226,7 @@ class Answerer:
         return Answer(
             text=reply.answer,
             fallback=False,
-            citations=[Citation(c.id, c.citation()) for c in cited],
+            citations=[Citation(c.id, c.section_id, c.citation()) for c in cited],
             model_text=reply.answer,
             **base,
         )
