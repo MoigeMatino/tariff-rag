@@ -24,8 +24,7 @@ The source is a single A3 poster, "NCBA Tariff Guide" (edition NCBA TARIFF/05/26
 pinned by SHA-256 in `data/source.json`. The PDF is not in the repo; it is downloaded from the
 bank's site.
 
-The project started on Co-op Bank Kenya's guide and switched to NCBA on 2026-12-08 at the owner's
-request. The Co-op work is in git history and in `DECISIONS.md` 003–006; the switch is described
+The project started on Co-op Bank Kenya's guide and switched to NCBA on 2026-12-08. The Co-op work is in git history and in `DECISIONS.md` 003–006; the switch is described
 in [build log 00](docs/build-log/00-switch-to-ncba.md).
 
 ## Architecture
