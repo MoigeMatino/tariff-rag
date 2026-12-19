@@ -1,8 +1,9 @@
 # tariff-rag
 
 Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval,
-a retrieval eval, and answer generation with checked citations and fallback are built; the
-answer-level eval, the API and the front end are not. See [Status](#status) and the [build log](docs/build-log/README.md).
+a retrieval eval, answer generation with checked citations and fallback, and an answer-level
+eval are built; the answer eval has not been run against the API yet, and the API and front end
+are not built. See [Status](#status) and the [build log](docs/build-log/README.md).
 
 A question-answering assistant over NCBA Bank Kenya's published tariff guide. The goal: answer
 questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with the fee, a
@@ -247,14 +248,24 @@ Each question has `expected_values` (strings a correct answer must contain), `ex
 and `expected_page`. A test already checks that each expected value appears in the section the
 question points at.
 
-Scoring, all deterministic. Retrieval metrics are built; the rest are planned:
+Scoring is all deterministic, with no model as judge. All metrics are built; answer metrics
+come from `make eval-answers` ([build log 02](docs/build-log/02-answer-eval.md)):
 
 | Metric | Measures |
 |---|---|
-| Retrieval hit@k and MRR (built) | a chunk from the expected section is in the top k; how high |
-| Answer accuracy | all `expected_values` appear in the answer after normalising case and spacing |
-| Citation accuracy | the cited section is the expected section |
-| Fallback precision and recall | fallback fires on the 5 fallback questions and only on them |
+| Retrieval hit@k and MRR | a chunk from the expected section is in the top k; how high |
+| Answer accuracy | a real answer (not the fallback) contains every `expected_values` string, after normalising case, spacing, "KES." / "Kshs" and thousands separators, and not as part of a longer number |
+| Citation accuracy | of the answered questions, the share citing a chunk from the expected section |
+| False fallback rate | answerable questions that got the fallback, broken down by reason |
+| Fallback recall and precision | fallback fires on the 5 fallback questions, and only on them |
+| Tokens, cost, latency | per question and per run, at Opus 5.5 prices |
+
+`make eval-answers` compares two configurations: vector top-8 (the default) and the full guide
+(all 55 chunks) with no retrieval. One run is 60 API calls; `--dry-run` estimates about 275,000
+input tokens, about $1.10 of input plus output. Results: **not run yet** (no API credentials on
+the build machine). Three keys (q09, c07, c08) use the poster's shorthand in `expected_values`
+("0.5% p.q min KES 2,000"), so a correct plain-English answer would be scored wrong; the report
+lists them until the owner reviews the key.
 
 Page accuracy is not reported: with a one-page guide it would always be 100%.
 
@@ -276,12 +287,14 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
 - Draft eval sets: 15 poster-worded questions (10 answerable, 5 fallback) and 15 customer-worded.
 - Answer generation with Claude Opus 5.5: structured JSON replies, citation and amount checks,
   fallback with a recorded reason. `make ask Q="..."` runs one question end to end.
-- 80 tests and CI running lint and tests. The answering tests use a fake client; no test calls
+- `make eval-answers`: answer accuracy, citation accuracy, fallback precision and recall, cost
+  and latency, for vector top-8 against the full guide.
+- 95 tests and CI running lint and tests. The answering tests use a fake client; no test calls
   the API.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))
 
-- Answer-level eval. Only retrieval is measured so far; answers have not yet been scored.
+- A live run of the answer eval (needs API credentials). Answers have not been scored yet.
 - Hybrid retrieval and the full-context baseline.
 - FastAPI endpoints, a web front end, and deployment.
 
@@ -299,6 +312,8 @@ make extraction-report  # draft vs corrected transcript
 make crosscheck         # transcript amounts vs. the PDF text layer
 make eval-retrieval     # BM25 vs vector; downloads bge-small (~130 MB) on first run
 make ask Q="How much is the annual rental for a large locker?"   # calls the Claude API
+make eval-answers ARGS=--dry-run   # calls, tokens and cost of a full answer eval, no API calls
+make eval-answers                   # 60 API calls, about $1-2
 ```
 
 Design decisions and the evidence behind them are in [DECISIONS.md](DECISIONS.md). The story of

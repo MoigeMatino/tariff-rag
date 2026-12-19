@@ -175,3 +175,25 @@ Rejected: the API's built-in citations on document blocks, which cannot be combi
 structured output, and would give character spans rather than chunk ids the front end can link.
 Rejected: a free-text reply with a fallback sentinel string, which needs parsing and fails
 silently when the model varies the wording.
+
+## 009. Score answers with plain code, not a model as judge; compare against the full guide
+
+Date: 2026-12-19. Build log: [02](docs/build-log/02-answer-eval.md).
+
+Chosen: answers are scored by string matching against `expected_values` after normalising case,
+spacing, the shilling's spellings ("KES.", "KES", "Ksh", "Kshs"), thousands separators and zero
+decimals. A value must not be part of a longer number, so "KES 5,500" does not match inside
+"KES 55,000" (a unit test caught this in the first version). Citations are scored by section, not
+chunk id. Fallback questions are scored on whether the fallback fired.
+
+Why not a model as judge: the answers here are fees, which either match or do not. A judge adds
+cost, its own errors and a second thing to evaluate. The price is strictness: an answer that says
+"two thousand shillings" fails. That is acceptable for an assistant whose job is to quote the guide.
+
+The key has three entries (q09, c07, c08) whose `expected_values` keep the poster's shorthand
+("0.5% p.q min KES 2,000"), so a correct plain-English answer fails them. The matcher was not
+loosened to fit, since that would be tuning the scorer to the key; the report lists them for the
+owner, who may split those values.
+
+The full-guide configuration (all 55 chunks, no retrieval) runs beside vector top-8 in every
+eval, so retrieval is always judged against the simplest alternative.

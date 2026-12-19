@@ -39,7 +39,7 @@ git history.
 |---|---|---|
 | 0 | [Switch the source to NCBA Bank Kenya](00-switch-to-ncba.md) | done; owner review pending |
 | 1 | [Answer generation with citation checks](01-answer-generation.md) | built; live run pending credentials |
-| 2 | [Answer-level evaluation](02-answer-eval.md) | in progress |
+| 2 | [Answer-level evaluation](02-answer-eval.md) | built; live run pending credentials |
 | 3 | API endpoints | planned |
 | 4 | Front end | planned |
 | 5 | Docker and deployment | planned |

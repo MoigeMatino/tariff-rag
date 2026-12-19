@@ -1,6 +1,7 @@
 # 02. Answer-level evaluation
 
-Started 2026-12-19. Status: in progress.
+Started and built 2026-12-19. Status: built and tested offline; the live run waits on API
+credentials (see open items).
 
 ## Plan
 
@@ -55,4 +56,108 @@ held-out split), hybrid retrieval, the API.
 
 ## What we did
 
-_To be filled in as steps land._
+| Commit | What |
+|---|---|
+| `57d5575` | This entry's plan, written before any code |
+| `9d6a3f6` | Flowchart of one request in the README ("How one request flows") |
+| `f0c138c` | Citations carry their section id; answers record API latency; `FullContextRetriever` |
+| `f31c1bd` | `src/tariff_rag/answer_eval.py`, `scripts/eval_answers.py`, `make eval-answers`, 15 tests |
+| (this commit) | README, DECISIONS 009, this entry |
+
+Deviations from the plan: one addition. The report now lists answer keys that fail their own
+check (see Results). The live run (step 6) could not happen: there are still no API credentials
+on this machine.
+
+## How
+
+**The request-flow diagram** is in the README under "Answers, citations and fallback". It traces
+one question: embed, vector search (top 8), "any chunks?", build the request, the Claude call
+(with the error path back to the caller), then each check in the order the code runs them:
+`stop_reason`, JSON shape, `covered`, cited ids, amounts. Every failing branch ends at the same
+fallback node, which keeps the reason. The diagram could not be rendered locally to check it
+(rendering it needs a tool download that was not approved), so it was written to GitHub's
+Mermaid syntax and should be checked once on GitHub.
+
+**Scoring** (`answer_eval.py`), pure functions:
+
+- `normalise`: lowercase; "KES." / "KES" / "Ksh" / "Kshs" become "kes"; "1 ,750" and "1,750"
+  become "1750"; "5500.00" becomes "5500"; spaces collapsed.
+- `contains`: the normalised value appears in the normalised answer, not inside a longer number.
+- `score`: per question, answer correct, citation correct (any cited chunk from the expected
+  section) and fallback correct, with `None` where a metric does not apply.
+- `summarise`: the rates, false fallbacks grouped by reason, tokens, cost and mean latency.
+
+**The run** (`scripts/eval_answers.py`): for each configuration (vector top-8, full context) and
+each set (poster, customer), answer every question and score it. Writes `reports/answer_eval.md`
+(summary table, then a per-question table with the reason for each fallback and the answer shown)
+and `reports/answer_eval.json` (every record, including what the model wrote when the answer was
+replaced by the fallback). An API error stops the run with a message and writes no report, so a
+half run is never reported as a whole one. Options: `--config`, `--set`, `--limit`, `--effort`,
+`--top-k`, `--dry-run`.
+
+**Tests** (`tests/test_answer_eval.py`, 15): matching across spellings and against wrong or longer
+amounts; normalisation; each scoring case; the summary's rates, reasons and cost; that full
+context sends all 55 chunks; and the report writer on fake results, because it only runs after
+money has been spent and must not be the thing that fails.
+
+**Commands:**
+
+```bash
+make check                          # 95 tests, no API calls
+make eval-answers ARGS=--dry-run    # calls and tokens, no API calls
+make eval-answers                   # the real run, needs credentials
+```
+
+## Why
+
+- **Deterministic scoring** (DECISIONS 009): fees match or they do not, and a judge model would
+  be a second thing to evaluate.
+- **Full-context baseline in every run**: the whole guide is about 6,600 tokens, so retrieval
+  must show it is better (or cheaper at equal quality) than sending everything.
+- **Fallback reasons in the report**: a low score caused by an over-strict check needs a different
+  fix from one caused by the model not finding the fee; the reason tells them apart.
+- **No tuning in this milestone**: with 30 questions and no held-out split, changing the prompt
+  or settings to raise these scores would overfit the test set.
+
+## Results
+
+- `make check`: 95 passed (80 before, plus 15), lint clean.
+- `make eval-answers ARGS=--dry-run`: `60 API calls, about 275,333 input tokens (about $1.10 of
+  input at $4 per million), plus output.`
+- **A bug caught before any money was spent:** the first matcher used plain substring search, so
+  "KES. 5,500" was found inside "KES. 55,000". The fix requires the match not to run into more
+  digits.
+- **Three answer keys fail their own check:** the key's `expected_answer` does not contain its
+  own `expected_values` after normalisation:
+
+  | id | expected_answer | expected_values |
+  |---|---|---|
+  | q09 | 0.5% per quarter, minimum KES 2,000. | 0.5% p.q min KES 2,000 |
+  | c07 | 5%, minimum 100. | 5% min 100 |
+  | c08 | 6%, minimum KES. 200. | 6% min KES. 200 |
+
+  A correct answer in plain English would be scored wrong on these three. `eval/` was not edited
+  (CLAUDE.md); the report lists them for the owner.
+- Answer scores: **not run yet**, no credentials. No claim is made about answer quality.
+
+## Learnings
+
+1. **Test the scorer before trusting a score.** Two of the scorer's three problems (substring
+   matches, ".00" decimals) showed up only because the tests included wrong and odd answers, not
+   just right ones.
+2. **Check the answer key against itself.** Running each key's own `expected_answer` through the
+   matcher is free and found three entries that would have looked like model errors.
+3. **Write the expensive path's last step first in a test.** The report writer runs only after 60
+   paid calls; testing it on fake results means a formatting bug cannot waste a run.
+4. **A dry run is cheap insurance.** It counts calls and tokens from the real retrieval, so the
+   cost is known before anything is spent.
+
+## Open items
+
+- **For the owner:** set up credentials (`ant auth login`, or `ANTHROPIC_API_KEY` in `.env`), then
+  run `make eval-answers`. The results will be copied verbatim into this entry and the README.
+- **For the owner:** decide on q09, c07, c08: split the shorthand values (for example
+  `["0.5%", "KES 2,000"]`), or keep them strict. Either way, the change is yours to make in
+  `eval/`; I will not edit it.
+- Check the request-flow diagram renders on GitHub.
+- The milestone 0 review of the transcript and eval keys is still pending.
