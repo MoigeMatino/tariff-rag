@@ -104,6 +104,7 @@ def test_an_amount_missing_from_the_cited_chunks_forces_a_fallback():
     result, _ = ask("Locker?", reply("The annual rental is KES. 9,999.", [LOCKER]))
     assert result.fallback
     assert result.reason == "amounts not found in the cited chunks: 9999"
+    assert result.fallback_kind == "unverified"
 
 
 def test_an_amount_from_a_chunk_that_was_sent_but_not_cited_still_fails():
@@ -133,12 +134,14 @@ def test_the_model_saying_not_covered_gives_the_fallback_text():
     )
     assert result.fallback and result.text == FALLBACK_TEXT
     assert result.reason == "the model said the excerpts do not cover the question"
+    assert result.fallback_kind == "not_covered"
     assert result.model_text == "The excerpts do not list personal loan fees."
 
 
 def test_a_refusal_gives_the_fallback_text():
     result, _ = ask("Locker?", stop_reason="refusal", text="")
     assert result.fallback and result.reason == "the model declined to answer"
+    assert result.fallback_kind == "declined"
 
 
 def test_a_reply_cut_off_at_the_token_limit_gives_the_fallback_text():

@@ -39,6 +39,15 @@ REFUSAL_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 FALLBACK_TEXT = "The tariff guide does not cover this."
 
+# Why an answer fell back, in three kinds a front end can explain to a user. The detailed reason
+# is kept separately, for logs and review.
+NOT_COVERED = "not_covered"  # nothing relevant found, or the model said the excerpts lack it
+DECLINED = "declined"  # the model refused
+UNVERIFIED = "unverified"  # the model answered, but the reply failed a check
+
+# Prices per million input and output tokens, used to report and cap what calls cost.
+PRICE_PER_MTOK = {"claude-opus-5-5": (4.00, 20.00)}
+
 SYSTEM_PROMPT = """\
 You answer questions about NCBA Bank Kenya's published tariff guide (edition {edition}), using \
 only the excerpts sent with each question. Each excerpt is a <chunk> with an id.
@@ -88,6 +97,9 @@ class Answer:
     fallback: bool
     citations: list[Citation] = field(default_factory=list)
     reason: str | None = None  # why the answer is a fallback; None when it is not
+    fallback_kind: str | None = (
+        None  # NOT_COVERED, DECLINED or UNVERIFIED; None when not a fallback
+    )
     model_text: str | None = None  # what the model wrote, kept for review even on a fallback
     retrieved: list[str] = field(default_factory=list)  # chunk ids sent to the model
     model: str | None = None  # the model that produced the reply
@@ -174,7 +186,13 @@ class Answerer:
         sent = [h.chunk for h in hits]
         base = {"question": question, "retrieved": [c.id for c in sent]}
         if not sent:
-            return Answer(text=FALLBACK_TEXT, fallback=True, reason="nothing retrieved", **base)
+            return Answer(
+                text=FALLBACK_TEXT,
+                fallback=True,
+                reason="nothing retrieved",
+                fallback_kind=NOT_COVERED,
+                **base,
+            )
 
         started = time.perf_counter()
         response = self.client.beta.messages.create(
@@ -201,13 +219,18 @@ class Answerer:
             "output_tokens": response.usage.output_tokens,
         }
 
-        def fallback(reason: str, model_text: str | None = None) -> Answer:
+        def fallback(reason: str, model_text: str | None = None, kind: str = UNVERIFIED) -> Answer:
             return Answer(
-                text=FALLBACK_TEXT, fallback=True, reason=reason, model_text=model_text, **base
+                text=FALLBACK_TEXT,
+                fallback=True,
+                reason=reason,
+                fallback_kind=kind,
+                model_text=model_text,
+                **base,
             )
 
         if response.stop_reason == "refusal":
-            return fallback("the model declined to answer")
+            return fallback("the model declined to answer", kind=DECLINED)
         if response.stop_reason == "max_tokens":
             return fallback("the reply was cut off at the token limit")
         text = next((b.text for b in response.content if b.type == "text"), None)
@@ -219,7 +242,9 @@ class Answerer:
             return fallback("the reply was not in the expected format", text)
 
         if not reply.covered:
-            return fallback("the model said the excerpts do not cover the question", reply.answer)
+            return fallback(
+                "the model said the excerpts do not cover the question", reply.answer, NOT_COVERED
+            )
         cited, problem = check_reply(reply, sent, question)
         if problem:
             return fallback(problem, reply.answer)
@@ -230,3 +255,9 @@ class Answerer:
             model_text=reply.answer,
             **base,
         )
+
+
+def cost_usd(answer: Answer) -> float:
+    """Estimated cost of the call behind an answer, from its token counts."""
+    in_price, out_price = PRICE_PER_MTOK.get(answer.model or "", PRICE_PER_MTOK[MODEL])
+    return (answer.input_tokens * in_price + answer.output_tokens * out_price) / 1_000_000
