@@ -214,3 +214,29 @@ Why: CI gates a change before it lands rather than after; each milestone becomes
 unit on GitHub; and the history shows a review step, which matters for a portfolio project.
 Branch protection on `main` (require a pull request and passing CI) is a repository setting for
 the owner to turn on.
+
+## 011. API: plain errors, coarse fallback kinds, in-memory abuse limits, masked logs
+
+Date: 2026-12-19. Build log: [03](docs/build-log/03-api.md).
+
+Chosen: FastAPI with three endpoints (`POST /ask`, `GET /chunks/{id}`, `GET /health`). The index
+and Claude client are built once at startup.
+
+- **Errors.** Every failure to get an answer from Claude (credentials, Claude's rate limit,
+  server or network errors, and anything unexpected) is a 503 with one fixed message. The cause
+  goes to the log. The caller cannot fix any of them, and error text from deeper layers can leak
+  details about the setup.
+- **Fallback kinds, not reasons.** The response says `not_covered`, `declined` or `unverified`;
+  the detailed reason ("amounts not found in the cited chunks: 9999") and the model's text stay
+  in the log. The front end needs to choose a message, not to show the checker's internals.
+- **Abuse limits in memory.** A per-client sliding-window limit on `/ask` and a daily spending cap
+  estimated from token counts. Enough for one instance, which is the plan for deployment;
+  several instances would need a shared store (Redis), not worth adding now. The cap is checked
+  before a call and charged after, so it can be passed by at most one request's cost.
+- **Logs.** One JSON line per request. Questions are logged, because reviewing real questions is
+  how the eval grows, but runs of six or more digits are masked first. Client IP addresses are
+  not logged.
+
+Rejected for now: authentication for callers (the guide is public, and the limits bound the
+cost); async endpoints (the Claude SDK client in use is synchronous and FastAPI runs sync
+endpoints in a thread pool, which is enough at this scale).

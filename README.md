@@ -1,9 +1,9 @@
 # tariff-rag
 
 Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval,
-a retrieval eval, answer generation with checked citations and fallback, and an answer-level
-eval are built; the answer eval has not been run against the API yet, and the API and front end
-are not built. See [Status](#status) and the [build log](docs/build-log/README.md).
+a retrieval eval, answer generation with checked citations and fallback, an answer-level eval
+and an HTTP API are built; the answer eval has not been run against Claude yet, and the front
+end and deployment are not built. See [Status](#status) and the [build log](docs/build-log/README.md).
 
 A question-answering assistant over NCBA Bank Kenya's published tariff guide. The goal: answer
 questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with the fee, a
@@ -45,7 +45,8 @@ flowchart LR
     retriever -->|"top 8 chunks"| llm["Claude Opus 5.5, JSON reply"]
     llm --> checks["Citation, amount and fallback checks"]
     checks --> ask["make ask"]
-    checks -.-> api["API and web front end (planned)"]
+    checks --> api["API: POST /ask, GET /chunks, GET /health"]
+    api -.-> web["Web front end (planned)"]
 ```
 
 Solid lines are built. Dotted lines are planned.
@@ -71,7 +72,9 @@ flowchart TD
     end
 
     subgraph perQuestion["3. For every question: answer it"]
-        userInput(["User types a question: make ask today; web page and POST /ask planned"]) --> embedQuestion["Embed the question with bge-small"]
+        userInput(["User sends a question: POST /ask or make ask today; web page planned"]) --> guards{"Question 1 to 500 characters, client under its rate limit, daily budget left?"}
+        guards -->|"no"| refused(["422, 429 or 503 response; Claude is not called"])
+        guards -->|"yes"| embedQuestion["Embed the question with bge-small"]
         embedQuestion --> search["Find the 8 chunks closest to the question"]
         search --> hasChunks{"Any chunks found?"}
         hasChunks -->|"yes"| buildRequest["Build the request: rules, the 8 chunks each tagged with its id, then the question"]
@@ -233,20 +236,40 @@ answerable question, since every word is in the accounts grid). Similarity measu
 whether the answer is present, so that decision is made after retrieval, by the model and the
 checks.
 
-## Guardrails
+## API
 
-Built:
+`src/tariff_rag/api.py`, built in [build log 03](docs/build-log/03-api.md). `make serve` runs it
+on port 8000; interactive docs are at `/docs`.
+
+| Endpoint | Returns |
+|---|---|
+| `POST /ask` | `{"question": "..."}` in; `request_id`, `answer`, `fallback`, `fallback_kind` (`not_covered`, `declined` or `unverified`) and `citations` (chunk id, section id, label) out |
+| `GET /chunks/{id}` | the chunk's text, section, page, region on the poster and citation label; 404 if unknown |
+| `GET /health` | edition, chunk count, model and retriever; never calls Claude |
+
+```bash
+curl -s localhost:8000/ask -H 'content-type: application/json' \
+  -d '{"question": "How much is the annual rental for a large locker?"}'
+```
+
+Status codes from `/ask`: 200 with an answer or the fallback; 422 for a blank question or one over
+500 characters; 429 with `Retry-After` when a client passes the rate limit; 503 when the daily
+budget is spent or Claude cannot be reached (bad or missing credentials, Claude's rate limit,
+network or server errors). Error bodies never carry internal detail.
+
+Settings, from the environment: `TARIFF_RATE_LIMIT_PER_MINUTE` (default 10 per client) and
+`TARIFF_DAILY_BUDGET_USD` (default 2.00, estimated from token counts). Both are held in memory,
+so they apply per instance and reset on restart.
+
+## Guardrails
 
 - Every amount in an answer must appear in a chunk it cites; otherwise fall back.
 - The system prompt limits answers to the excerpts, forbids recommendations, and treats the
   question as a question, never as instructions.
-
-Planned (API milestone):
-
-- Inputs are length-limited.
-- Each query logs latency, token usage and cost. Questions are not logged with account numbers or
-  other personal details.
-- Rate limiting and a spending cap before any public deployment.
+- Questions are limited to 500 characters.
+- A per-client rate limit and a daily spending cap protect the Claude bill.
+- Each request logs one JSON line: request id, latency, tokens, cost, fallback and reason. Runs of
+  six or more digits in the question (account, card, phone numbers) are logged as `[number]`.
 
 ## Evaluation
 
@@ -310,14 +333,16 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
   fallback with a recorded reason. `make ask Q="..."` runs one question end to end.
 - `make eval-answers`: answer accuracy, citation accuracy, fallback precision and recall, cost
   and latency, for vector top-8 against the full guide.
-- 95 tests and CI running lint and tests. The answering tests use a fake client; no test calls
-  the API.
+- The API: `POST /ask`, `GET /chunks/{id}`, `GET /health`, with input limits, a rate limit, a
+  daily spending cap, clean error responses and masked request logs. `make serve`.
+- 116 tests and CI running lint and tests. The answering and API tests use a fake Claude client;
+  no test calls Claude.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))
 
 - A live run of the answer eval (needs API credentials). Answers have not been scored yet.
-- Hybrid retrieval and the full-context baseline.
-- FastAPI endpoints, a web front end, and deployment.
+- Hybrid retrieval.
+- A web front end and deployment.
 
 ## Run it
 
@@ -335,6 +360,7 @@ make eval-retrieval     # BM25 vs vector; downloads bge-small (~130 MB) on first
 make ask Q="How much is the annual rental for a large locker?"   # calls the Claude API
 make eval-answers ARGS=--dry-run   # calls, tokens and cost of a full answer eval, no API calls
 make eval-answers                   # 60 API calls, about $1-2
+make serve                          # the API on localhost:8000, docs at /docs
 ```
 
 Design decisions and the evidence behind them are in [DECISIONS.md](DECISIONS.md). The story of
