@@ -1,0 +1,187 @@
+"""Tests for the HTTP API, with a fake Claude client and BM25 retrieval: no API calls, no model
+download."""
+
+import json
+import logging
+from types import SimpleNamespace
+
+import anthropic
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from tariff_rag.answering import Answerer
+from tariff_rag.api import RateLimiter, Settings, SpendGuard, create_app, mask_numbers
+from tariff_rag.chunking import chunk_transcript
+from tariff_rag.retrieval import BM25Retriever
+from tariff_rag.transcript import load_transcript
+
+CHUNKS = chunk_transcript(load_transcript())
+LOCKER = "safe-deposit-locker-01"
+GOOD = {"covered": True, "answer": "A large locker is KES. 5,500 a year.", "citations": [LOCKER]}
+
+
+class FakeClaude:
+    """Returns one canned reply, or raises the error it was given."""
+
+    def __init__(self, reply=GOOD, error=None, input_tokens=2000, output_tokens=100):
+        self.reply, self.error, self.calls = reply, error, 0
+        self.usage = SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return SimpleNamespace(
+            model="claude-opus-5-5",
+            stop_reason="end_turn",
+            content=[SimpleNamespace(type="text", text=json.dumps(self.reply))],
+            usage=self.usage,
+        )
+
+
+def make_client(claude=None, settings=None, **kwargs):
+    claude = claude or FakeClaude()
+    answerer = Answerer(BM25Retriever(CHUNKS), claude, edition="NCBA TARIFF/05/26")
+    app = create_app(answerer, CHUNKS, "NCBA TARIFF/05/26", settings or Settings(), **kwargs)
+    return TestClient(app), claude
+
+
+def api_error(cls, status):
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    return cls("error", response=httpx.Response(status, request=request), body=None)
+
+
+def test_health_reports_what_is_loaded_without_calling_claude():
+    client, claude = make_client()
+    body = client.get("/health").json()
+    assert body == {
+        "status": "ok",
+        "edition": "NCBA TARIFF/05/26",
+        "chunks": len(CHUNKS),
+        "model": "claude-opus-5-5",
+        "retriever": "bm25",
+    }
+    assert claude.calls == 0
+
+
+def test_ask_returns_the_checked_answer_with_citations():
+    client, _ = make_client()
+    r = client.post("/ask", json={"question": "Annual rental for a large safe deposit locker?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["answer"] == "A large locker is KES. 5,500 a year."
+    assert body["fallback"] is False and body["fallback_kind"] is None
+    assert body["citations"] == [
+        {
+            "chunk_id": LOCKER,
+            "section_id": "safe-deposit-locker",
+            "label": "Page 1, Safe Deposit Locker",
+        }
+    ]
+    assert r.headers["X-Request-ID"] == body["request_id"]
+
+
+def test_ask_returns_the_fallback_with_its_kind_and_no_internal_detail():
+    reply = {"covered": False, "answer": "Not in the excerpts.", "citations": []}
+    client, _ = make_client(FakeClaude(reply))
+    body = client.post("/ask", json={"question": "Personal loan fee?"}).json()
+    assert body["fallback"] is True and body["fallback_kind"] == "not_covered"
+    assert body["answer"] == "The tariff guide does not cover this."
+    assert "reason" not in body and "Not in the excerpts" not in json.dumps(body)
+
+
+@pytest.mark.parametrize("question", ["", "   ", "x" * 501])
+def test_blank_or_overlong_questions_are_rejected_before_any_call(question):
+    client, claude = make_client()
+    assert client.post("/ask", json={"question": question}).status_code == 422
+    assert claude.calls == 0
+
+
+def test_a_chunk_can_be_fetched_by_id_and_an_unknown_id_is_404():
+    client, _ = make_client()
+    body = client.get(f"/chunks/{LOCKER}").json()
+    assert body["section_title"] == "Safe Deposit Locker"
+    assert body["citation"] == "Page 1, Safe Deposit Locker"
+    assert "5,500" in body["text"] and len(body["region"]) == 4
+    assert client.get("/chunks/no-such-chunk").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "error, retry_after",
+    [
+        (api_error(anthropic.AuthenticationError, 401), None),
+        (api_error(anthropic.RateLimitError, 429), "30"),
+        (api_error(anthropic.InternalServerError, 500), None),
+        (anthropic.APIConnectionError(request=httpx.Request("POST", "https://x")), None),
+        # What the SDK raises when no credentials are set up (found by running the real server).
+        (TypeError("Could not resolve authentication method."), None),
+    ],
+)
+def test_claude_errors_become_a_plain_503(error, retry_after):
+    client, _ = make_client(FakeClaude(error=error))
+    r = client.post("/ask", json={"question": "Locker rental?"})
+    assert r.status_code == 503
+    assert r.json() == {"detail": "The answering service is unavailable. Please try again later."}
+    assert r.headers.get("Retry-After") == retry_after
+
+
+def test_the_rate_limit_stops_a_client_after_the_limit_and_frees_up_after_a_minute():
+    now = [0.0]
+    limiter = RateLimiter(2, clock=lambda: now[0])
+    client, claude = make_client(rate_limiter=limiter)
+    ask = lambda: client.post("/ask", json={"question": "Locker rental?"})  # noqa: E731
+    assert [ask().status_code for _ in range(3)] == [200, 200, 429]
+    assert claude.calls == 2
+    now[0] = 61.0
+    assert ask().status_code == 200
+
+
+def test_the_rate_limit_does_not_apply_to_health_or_chunks():
+    client, _ = make_client(rate_limiter=RateLimiter(1))
+    for _ in range(5):
+        assert client.get("/health").status_code == 200
+        assert client.get(f"/chunks/{LOCKER}").status_code == 200
+
+
+def test_the_spending_cap_stops_calls_once_reached_and_resets_the_next_day():
+    day = ["2026-12-19"]
+    guard = SpendGuard(0.01, today=lambda: day[0])
+    # Each call: 2,000 in at $4/M + 100 out at $20/M = $0.010, which reaches the cap.
+    client, claude = make_client(spend_guard=guard)
+    ask = lambda: client.post("/ask", json={"question": "Locker rental?"})  # noqa: E731
+    assert ask().status_code == 200
+    assert guard.spent_today == pytest.approx(0.010)
+    assert ask().status_code == 503 and claude.calls == 1
+    day[0] = "2026-12-20"
+    assert ask().status_code == 200
+
+
+def test_settings_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("TARIFF_RATE_LIMIT_PER_MINUTE", "3")
+    monkeypatch.setenv("TARIFF_DAILY_BUDGET_USD", "0.5")
+    assert Settings.from_env() == Settings(requests_per_minute=3, daily_budget_usd=0.5)
+
+
+def test_each_ask_logs_one_json_line_with_numbers_masked(caplog):
+    client, _ = make_client()
+    with caplog.at_level(logging.INFO, logger="tariff_rag.api"):
+        client.post("/ask", json={"question": "Locker fee for account 0123456789?"})
+    (record,) = [json.loads(r.message) for r in caplog.records if r.name == "tariff_rag.api"]
+    assert record["question"] == "Locker fee for account [number]?"
+    assert record["status"] == 200 and record["fallback"] is False
+    assert record["input_tokens"] == 2000 and record["cost_usd"] == pytest.approx(0.01)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("call 0712 345 678", "call [number]"),
+        ("card 4111-1111-1111-1111", "card [number]"),
+        ("withdraw Kshs 100,000", "withdraw Kshs 100,000"),
+        ("withdraw 50000", "withdraw 50000"),
+    ],
+)
+def test_mask_numbers_hides_long_digit_runs_but_keeps_fees(text, expected):
+    assert mask_numbers(text) == expected
