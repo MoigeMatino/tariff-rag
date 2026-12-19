@@ -14,10 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import mean
 
-from tariff_rag.answering import Answer, Answerer
-
-# Prices per million tokens for Claude Opus 5.5, used only to report what a run cost.
-PRICE_PER_MTOK = {"claude-opus-5-5": (4.00, 20.00)}
+from tariff_rag.answering import Answer, Answerer, cost_usd
 
 
 def normalise(text: str) -> str:
@@ -68,11 +65,6 @@ def score(question: dict, answer: Answer) -> Scored:
         else None
     )
     return Scored(question["id"], "answerable", question["question"], answer, correct, cited, None)
-
-
-def cost_usd(answer: Answer) -> float:
-    in_price, out_price = PRICE_PER_MTOK.get(answer.model or "", PRICE_PER_MTOK["claude-opus-5-5"])
-    return (answer.input_tokens * in_price + answer.output_tokens * out_price) / 1_000_000
 
 
 def share(flags: Sequence[bool]) -> float | None:

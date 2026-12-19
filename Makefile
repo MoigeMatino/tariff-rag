@@ -1,4 +1,4 @@
-.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers check
+.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers serve check
 
 install:
 	uv sync
@@ -30,6 +30,9 @@ eval-retrieval:
 
 eval-answers:
 	uv run python scripts/eval_answers.py $(ARGS)
+
+serve:
+	uv run uvicorn --factory tariff_rag.api:create_default_app --port 8000
 
 ask:
 	uv run python scripts/ask.py "$(Q)"

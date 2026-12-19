@@ -30,9 +30,11 @@ more than cleverness.
 - Document every milestone in `docs/build-log/`: the plan before starting, then what was done,
   why, how, and what was learned.
 - Do not add dependencies without asking first.
-- Commit in small logical steps with clear messages and push to `origin main` on GitHub. Do not
-  add Claude attribution to commits (no Co-Authored-By or "Generated with" lines). Never commit
-  `.env` or the source PDF.
+- Work on one branch per milestone (for example `m3-api`), commit in small logical steps with
+  clear messages, push the branch, and open a pull request into `main` on GitHub. CI must pass.
+  The owner reviews and merges; do not merge pull requests or push to `main` directly. Do not add
+  Claude attribution to commits or pull requests (no Co-Authored-By or "Generated with" lines).
+  Never commit `.env` or the source PDF.
 
 ## Reporting results
 
