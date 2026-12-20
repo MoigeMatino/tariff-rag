@@ -327,5 +327,10 @@ kept, with safeguards that address the same risk:
 - **Independence stated at the top**, in the header, as well as in the footer. A test fails if the
   notice moves below the main content or if the page title names NCBA.
 
+- **Typography: Figtree, served by the site.** The guide is set in Averta, a paid typeface.
+  Figtree is an open (SIL OFL) geometric sans close to it, self-hosted as one 20 KB variable file
+  (weights 300–900, Latin), so every device shows the same font and the page still loads nothing
+  from another site. Small capitals are kept for the eyebrow, brand and table headers only.
+
 Rejected: using NCBA's logo or fonts (they are the bank's marks, and would make the page look
 official); keeping the neutral look (the owner's call, and the safeguards above cover the risk).

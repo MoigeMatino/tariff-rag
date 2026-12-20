@@ -187,14 +187,32 @@ a bracket, the textarea's resize handle looking out of place, and amounts wrappi
 fifth finding was in the scratch fake, not the page: it chose its canned reply by searching the
 whole prompt, including retrieved chunks, so a "personal loan" question got an account answer.
 
-`make check`: 137 passed (133 before, plus the independence test and three caching tests).
+`make check`: 138 passed (133 before, plus the independence test, three caching tests and the
+font file).
 
 ![The redesigned page with an answer and its source table](../images/web-answer.png)
 
 The screenshot comes from the scratch app with a fake Claude client; the answer's figures and the
 table are the guide's.
 
-**Found after the owner's first look.** The owner reported the page looked "very weird" on
+**Typography, second pass** (the owner asked whether the typography was the best it could be).
+It wasn't: the stylesheet named Inter first, but Inter was neither loaded nor installed, so each
+device used its own default (Noto Sans on the owner's Linux machine, Segoe UI on Windows, San
+Francisco on a Mac). The PDF's fonts, listed with PyMuPDF, are Averta (regular, bold, semibold
+italic, black), a paid typeface. Changes:
+
+- **Figtree**, an open geometric sans close to Averta, self-hosted: `web/fonts/figtree-latin-wght.woff2`
+  (20 KB, variable weights 300–900, Latin subset, from Fontsource's packaging of Google Fonts) and
+  its licence, `web/fonts/Figtree-OFL.txt`. Preloaded in the page head; `font-display: swap` so
+  text shows at once in a fallback font. Confirmed in the browser with `document.fonts`: Figtree
+  300–900 loaded, and the body's computed font is Figtree.
+- **Base size 17px**: Figtree's lowercase is smaller than Noto Sans's at the same size, so 16px
+  looked small in the help text and tables.
+- **Fewer small-capital labels.** "Answer", "Popular questions" and "How it works" are now
+  normal-case headings ("How it works" a real section heading); small capitals stay for the
+  eyebrow, the brand and table headers, so they no longer compete.
+
+ The owner reported the page looked "very weird" on
 localhost. The server was serving the new files correctly (checked in a fresh browser), so the
 browser was mixing them with cached old ones: the server sent no `Cache-Control`, so the browser
 guessed a lifetime from `Last-Modified` and kept yesterday's `style.css` and `app.js` beside the new
@@ -211,7 +229,10 @@ new files together. (Immediate fix for an open tab: a hard refresh, Ctrl+Shift+R
    as text on white it fails accessibility. One script settled which pairings are usable.
 3. **Show the evidence, don't just claim it.** Highlighting the matching rows turns "checked
    against the guide" from a badge into something a reader can see.
-4. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
+4. **A font stack can lie.** The first name in `font-family` means nothing unless the font is
+   installed or loaded; check what the browser actually renders (`document.fonts`, or the
+   computed style), not what the stylesheet asks for.
+5. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
    the wrong answer for one question; key fakes on exactly what the real system keys on.
 
 ## Questions you could be asked
@@ -248,3 +269,10 @@ logo, says it is independent at the top, and a test keeps that notice in place.
 
 The answer's amounts are highlighted, and opening a source shows the guide's lines as a table with
 the rows holding those amounts marked. The badge says "checked"; the table shows it.
+
+**Why that font?**
+
+NCBA's guide is set in Averta, which is a paid font, and using the bank's exact typeface would make
+the page look even more official. Figtree is a free, open-licence font with a similar geometric,
+friendly shape. It is served by the site itself, so every device shows the same font and nothing
+loads from another website.

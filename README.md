@@ -281,7 +281,8 @@ build step.
   the second because it loads Swagger UI from a CDN).
 - The page uses the colours of NCBA's published guide (sky blue, charcoal, warm grey; every text
   colour passes WCAG AA contrast) but no NCBA logo, and says at the top and in the footer that it
-  is an independent project, not affiliated with NCBA (DECISIONS 014).
+  is an independent project, not affiliated with NCBA (DECISIONS 014). Text is set in Figtree,
+  an open-licence font close to the guide's Averta, served by the site (20 KB).
 - Amounts in an answer are highlighted; a source opens as a table with the rows holding the
   answer's figures marked. A slow answer shows a note that an idle free server takes minutes to
   wake.

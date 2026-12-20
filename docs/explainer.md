@@ -276,6 +276,11 @@ It could be mistaken for an official NCBA tool, so it uses the colours of the ba
 guide but no logo, says "Independent project · not affiliated with NCBA" at the top, and a test
 fails if that notice is moved down or the page title names NCBA.
 
+**Why that font?**
+The bank's guide uses Averta, a paid typeface. Figtree is an open-licence font with a similar
+geometric look, served by the site as one 20 KB file, so every device shows the same font and the
+page loads nothing from another website (which also keeps the security policy strict).
+
 **How is the front end secured?**
 Text from the server is inserted as text, never as HTML, so a reply cannot inject a script; a test
 fails if the code ever uses `innerHTML`. A Content-Security-Policy header allows only the page's own

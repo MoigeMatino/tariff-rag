@@ -204,7 +204,14 @@ def test_root_serves_the_web_page_with_security_headers():
     assert claude.calls == 0
 
 
-@pytest.mark.parametrize(("path", "kind"), [("/app.js", "javascript"), ("/style.css", "text/css")])
+@pytest.mark.parametrize(
+    ("path", "kind"),
+    [
+        ("/app.js", "javascript"),
+        ("/style.css", "text/css"),
+        ("/fonts/figtree-latin-wght.woff2", "font/woff2"),  # served here: the page loads no CDN
+    ],
+)
 def test_page_assets_are_served(path, kind):
     client, _ = make_client()
     r = client.get(path)
