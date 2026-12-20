@@ -7,7 +7,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free            # 0.1 CPU, 512 MB, sleeps after 15 idle minutes; "starter" stays awake
-    region: frankfurt     # closest Render region to Kenya; cannot be changed after creation
+    region: frankfurt     # closest Render region to Kenya
     healthCheckPath: /health
     autoDeployTrigger: checksPass   # deploy a new commit on main only after CI passes
     envVars:
