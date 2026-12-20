@@ -79,7 +79,8 @@ itself waits on the key.
 | `63fdf87` | Rate limit counts clients by the last `X-Forwarded-For` entry behind a proxy; 3 tests |
 | `b01b3e2` | `make smoke` (`scripts/smoke.py`) and `render.yaml` |
 | `313134e` | CI job: build the image, run it at 512 MB, smoke-test it |
-| (this commit) | Runbook, DECISIONS 013, README, explainer, this entry |
+| `16ded41` | Runbook, DECISIONS 013, README, explainer, this entry |
+| `b01abff` | `make smoke` waits for the service to start (CI caught it) |
 
 Deviations from the plan:
 
@@ -89,6 +90,10 @@ Deviations from the plan:
 - **Two problems found and fixed in the container:** the downloaded model files were readable by
   root only, so the non-root user could not read one of them (fixed with `chmod` at build); and
   the pyproject description still named Co-op Bank.
+- **The first CI run of the Docker job failed.** The smoke test ran the instant the container
+  started and got "connection reset" while the app was still loading. Locally I had waited for
+  `/health` with a shell loop before running it, so I never saw this. `make smoke` now waits for
+  `/health` (up to 5 minutes, `--wait`), which also covers waking a sleeping Render service.
 - **Not done: the live deploy and the steps after it** (smoke test against the real URL, the
   forwarded-address check). They need the owner's Render account and API key.
 
@@ -159,7 +164,17 @@ PASS  chunk: 200 in 0.1s
 PASS  blank question rejected: 422 in 0.2s, no Claude call
 ```
 
-Inside the container: user `app` (uid 10001), no `.env`, no PDF.
+Inside the container: user `app` (uid 10001), no `.env`, no PDF. The container's log shows the
+per-question JSON line with the number masked:
+
+```
+{"event": "ask", "request_id": "bdd3d5b61295", "status": 503, "latency_ms": 54, "question": "locker fee for account [number]?", "error": "TypeError"}
+```
+
+(503 with `TypeError`: no API key in the container, as the runbook's table describes.)
+
+**CI** (pull request #4): `check` passed; `docker` (build, run at 512 MB, smoke test) failed on
+its first run (below) and passed after the fix, in 49 seconds with the build cache.
 
 **Forwarded addresses** (limit 1 a minute; 503 means "passed the limit, then no API key"):
 
@@ -183,7 +198,9 @@ Inside the container: user `app` (uid 10001), no `.env`, no PDF.
    SDK. Startup on small machines is worth profiling, not guessing.
 5. **The common proxy setting was the unsafe one here.** Trusting every proxy hop, which is easy
    to copy from examples, let a client choose its own address. Testing the attack took one minute.
-6. **Run as the user production runs as.** The root-only model files would have gone unnoticed
+6. **A check that passes only with a manual step is not a check.** The smoke test relied on me
+   waiting for startup by hand; CI, which doesn't, failed it straight away.
+7. **Run as the user production runs as.** The root-only model files would have gone unnoticed
    in a container running as root.
 
 ## Open items
