@@ -10,6 +10,16 @@ questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with
 citation to the part of the guide it came from, and a clear "the guide does not cover this" when it
 does not. The end state is a deployed service: an API with a small web front end.
 
+<table>
+  <tr>
+    <td width="72%"><img src="docs/images/web-answer.png" alt="The web page on a laptop: a question about locker fees, the answer with KES 5,500 and KES 10,000 highlighted, and the guide's locker table with those rows marked"></td>
+    <td width="28%"><img src="docs/images/web-answer-phone.png" alt="The same answer on a phone, in a single column"></td>
+  </tr>
+</table>
+
+<sub>Screenshots from a test run with a stand-in for Claude; the figures and the table are the guide's.
+The page is an independent project, not affiliated with NCBA.</sub>
+
 ## Problem
 
 Bank tariff guides are dense tables. People look up one fee and get it wrong, or ask a chatbot
@@ -287,9 +297,7 @@ build step.
   answer's figures marked. A slow answer shows a note that an idle free server takes minutes to
   wake.
 
-![The web page with an answer and its source table](docs/images/web-answer.png)
-
-(Screenshot from a test run with a stand-in for Claude; the figures and table are the guide's.)
+Screenshots at desktop and phone width are at the [top of this README](#tariff-rag).
 
 ## Deployment
 
