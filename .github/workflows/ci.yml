@@ -13,3 +13,22 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
       - run: make check
+
+  # Builds the image Render deploys, runs it with Render's free-plan memory, and smoke-tests it.
+  # Render deploys a commit on main only after these checks pass (render.yaml: checksPass).
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: tariff-rag:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - run: docker run -d --name app --memory 512m -p 8000:10000 tariff-rag:ci
+      - run: python3 scripts/smoke.py http://localhost:8000
+      - if: always()
+        run: docker logs app
