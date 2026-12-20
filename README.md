@@ -385,5 +385,9 @@ make eval-answers                   # 60 API calls, about $1-2
 make serve                          # the web page at localhost:8000, API docs at /docs
 ```
 
+To explain the project to a stakeholder or an interviewer, start with the
+[explainer](docs/explainer.md): the pitch, how it works, key numbers, trade-offs, likely questions
+and a glossary.
+
 Design decisions and the evidence behind them are in [DECISIONS.md](DECISIONS.md). The story of
 how the project was built, step by step, is in the [build log](docs/build-log/README.md).

@@ -1,0 +1,325 @@
+# tariff-rag, explained
+
+A guide to explaining this project: to a stakeholder in a few minutes, or to an interviewer in
+depth. Every number here comes from a run recorded in the [build log](build-log/README.md); where
+something has not been measured yet, this guide says so.
+
+Contents:
+
+1. [The pitch](#1-the-pitch)
+2. [How it works, in plain words](#2-how-it-works-in-plain-words)
+3. [Key numbers](#3-key-numbers)
+4. [The decisions that matter, and their trade-offs](#4-the-decisions-that-matter-and-their-trade-offs)
+5. [What is not proven yet](#5-what-is-not-proven-yet)
+6. [What I would do differently or next](#6-what-i-would-do-differently-or-next)
+7. [Questions you could be asked](#7-questions-you-could-be-asked)
+8. [Glossary](#8-glossary)
+9. [Where to find things](#9-where-to-find-things)
+
+## 1. The pitch
+
+### In 30 seconds
+
+> Bank fee guides are dense posters full of tables, and people misread them or ask a chatbot
+> that answers confidently with no source. I built an assistant over NCBA Bank Kenya's published
+> tariff guide that answers fee questions with the exact figure and a citation to the part of the
+> guide it came from, and says "the guide does not cover this" instead of guessing. Every amount
+> in an answer is checked in code against the cited source before it is shown, and the whole thing
+> is measured by an automated evaluation, served through an API and a web page.
+
+### In 2 minutes
+
+> The source is one A3 poster PDF. I pin its exact edition with a SHA-256 hash so results always
+> refer to the same document. I extract its tables by the position of each line of text on the
+> page, correct the draft by eye against the rendered poster, and store it as a structured
+> transcript: 49 sections, 267 rows.
+>
+> I split the transcript into 55 chunks, one table (or part of a table) each, with every value
+> written next to its column name so it never loses its meaning. When a question comes in, a small
+> embedding model finds the 8 most similar chunks, and Claude answers from only those, in a fixed
+> JSON shape: whether the excerpts cover the question, the answer, and the chunk ids it relied on.
+>
+> Then plain code checks the reply: every cited chunk must be one we sent, an answer must cite
+> something, and every amount in the answer must appear in a cited chunk. If any check fails, the
+> user gets the fallback, never an unchecked figure.
+>
+> It is measured with two question sets, one in the poster's wording and one in a customer's, and
+> scored by code, not by another model. Retrieval finds the right section in the top 3 for 9 of 10
+> poster-worded questions but only 2 of 3 customer-worded ones, which is the known weak spot.
+>
+> It runs as a FastAPI service with a rate limit, a daily spending cap and logs that mask account
+> numbers, plus a plain web page where each citation opens the exact source text.
+
+### For a non-technical stakeholder
+
+> You ask a question about a bank charge in your own words. The assistant looks up the relevant
+> part of the bank's official fee guide, answers with the exact charge, and shows you the line of
+> the guide it used so you can check it. If the guide does not say, it tells you so rather than
+> guessing. It never shows a figure it could not find in the guide.
+
+## 2. How it works, in plain words
+
+The full diagram is in the README, "From the guide to an answer". Three stages run at three
+different times.
+
+**Stage 1: once per edition of the guide (a reviewed build step).**
+
+1. Download the PDF and check its fingerprint (SHA-256) against the pinned edition. A different
+   file is refused.
+2. Read the text with its position on the page. On this poster, reading top to bottom gives all
+   of a table's labels first and its values after, so plain text cannot rebuild the rows; pairing
+   them by position can.
+3. A person compares the draft with the rendered poster and corrects it. Three wide comparison
+   grids are typed by hand. The result is the transcript, a JSON file that is the single source of
+   truth.
+
+**Stage 2: when the app starts.**
+
+4. Split the transcript into 55 chunks. A chunk never mixes two tables, and each row is written
+   as `column: value` pairs, for example
+   `Service: Annual rental - Large locker | Charge: KES. 5,500`.
+5. Turn each chunk into a vector (a list of 384 numbers that captures its meaning) with a small
+   local model, bge-small. Keep them in memory.
+
+**Stage 3: for every question.**
+
+6. Turn the question into a vector the same way and take the 8 closest chunks.
+7. Send Claude the rules, the 8 chunks (each tagged with its id) and the question. Claude must
+   reply in a fixed JSON shape: `covered`, `answer`, `citations`.
+8. Check the reply in code: finished normally, right shape, covered, cited ids were sent, at least
+   one citation, every amount present in a cited chunk.
+9. Return the answer with citations, or the fallback with its kind (not covered, declined,
+   unverified). The web page shows each citation as a button that opens the source text.
+
+**Around it:** an API (`POST /ask`, `GET /chunks/{id}`, `GET /health`), a per-client rate limit, a
+daily spending cap, one JSON log line per request with long numbers masked, and a web page served
+by the same app.
+
+## 3. Key numbers
+
+| What | Number | Source |
+|---|---|---|
+| Source | 1 page A3 poster, edition NCBA TARIFF/05/26 | `data/source.json` |
+| Transcript | 49 sections, 267 rows, about 6,600 model tokens | build log 00 |
+| Extraction | 245 rows drafted automatically, 242 kept unchanged (99%), 3 corrected, 23 typed by hand | build log 00 |
+| Cross-check | 202 of 202 transcribed amounts found in the PDF's text layer | build log 00 |
+| Chunks | 55, largest 277 tokens (the embedding model reads at most 512) | README, Extraction |
+| Retrieval, poster wording (10 questions) | vector: hit@1 0.90, hit@3 0.90; BM25: 0.90, 1.00 | build log 00 |
+| Retrieval, customer wording (15 questions) | vector: hit@1 0.47, hit@3 0.67; BM25: 0.33, 0.40 | build log 00 |
+| Input per question | vector top 8: about 1,600 tokens (about $0.006); whole guide: about 7,600 (about $0.03) | `make eval-answers ARGS=--dry-run` |
+| Full answer eval | 60 calls, about $1.10 of input plus output | dry run, build log 02 |
+| Tests | 124, none of which call Claude | `make check` |
+| Guards | 500 characters per question, 10 questions a minute per client, $2 a day | `api.py` |
+| Memory | about 740 MB with the embedding model when every chunk is embedded at startup; about 340 MB when only questions are embedded | measured for milestone 5 |
+
+**Answer accuracy is not in this table because it has not been measured yet.** The eval is
+built and tested, but the live run needs API credentials.
+
+## 4. The decisions that matter, and their trade-offs
+
+Each links to its record in [DECISIONS.md](../DECISIONS.md).
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Pin the source by hash** (002) | Results always refer to one exact document; the answer key is only true for one edition | A new edition is deliberate work: new hash, transcript and eval sets |
+| **Extract by position, then correct by hand** (004, 007) | The text layer is accurate but out of order; a person is the check an extractor cannot give itself | Manual review per edition; the 99% figure is for this poster, after tuning on it |
+| **Chunk by table, values next to column names** (005) | A fee without its column header is meaningless; one table answers most questions | Some long tables are split into parts |
+| **Vector retrieval with a small local model, no score threshold** (006) | Handles paraphrase better than keyword search; runs on CPU with no API key | Customer wording is still weak; similarity cannot tell "on topic" from "answered" |
+| **Claude in a fixed JSON shape, checks in code** (008) | The fallback is a field, not a phrase; a wrong fee with a citation is worse than no answer | A correct answer can be rejected if it states an amount not in its cited chunk |
+| **Score with code, compare with the whole guide** (009) | Fees either match or they don't; a judge model would need its own evaluation | Strict matching can mark a correct but differently worded answer wrong (3 keys are flagged) |
+| **One branch and pull request per milestone** (010) | CI and review happen before a change lands | Slower than pushing straight to `main` |
+| **Plain errors, in-memory limits, masked logs** (011) | Callers can't fix server errors and shouldn't see internals; one instance needs no shared store | Limits reset on restart and don't work across several instances |
+| **Plain-file front end on the same server** (012) | No build step, no CORS, one deploy | No component framework if the page grows a lot |
+
+## 5. What is not proven yet
+
+Say these plainly; they make the rest more credible.
+
+- **Answer quality.** No live answer has been scored. The checker passes every correct answer in
+  the key (an offline test), but how often Claude answers correctly is unknown until
+  `make eval-answers` runs.
+- **Whether retrieval beats sending the whole guide.** The guide is small (about 7,600 tokens per
+  request with instructions). The eval compares the two; until then, retrieval's value is
+  unproven.
+- **The answer key.** The transcript and the expected answers are drafts until the owner checks
+  them against the poster.
+- **Customer wording.** Retrieval finds the right section in the top 3 for only 10 of 15
+  customer-worded questions. Sending 8 chunks instead of 3 is the current mitigation.
+- **Deployment.** In progress (milestone 5).
+
+## 6. What I would do differently or next
+
+- **Run the answer eval before building more on top of it.** The API and page were built while
+  waiting for credentials; ideally the eval decides the configuration first.
+- **A larger eval with a held-out split.** 30 questions is enough to find bugs, not to tune
+  against: one question moves hit@1 by 0.07.
+- **Hybrid retrieval** (keyword plus vector), since BM25 wins on exact terms like "RTGS" and
+  vectors on paraphrase.
+- **Prompt caching if the whole guide wins.** The guide would be a fixed prefix, so repeated
+  requests would read it from cache at a fraction of the price.
+- **Let a bank upload its own guide.** The extractor reads its layout settings from
+  `data/source.json`, which is a start, but a new poster still needs review by a person.
+
+## 7. Questions you could be asked
+
+### About the problem and approach
+
+**Why build this at all? Why not just read the PDF?**
+The poster has 267 rows in 49 sections; finding one fee and the right conditions is slow and
+error-prone. The point is not to replace the guide but to find the right line fast and show it,
+so the reader can still check it.
+
+**Why retrieval-augmented generation (RAG) instead of fine-tuning a model?**
+Fees change with every edition. With RAG, a new edition means a new transcript; with fine-tuning
+it would mean retraining, and the model could still blend old and new figures from memory. RAG
+also gives citations for free: the answer can point at the chunk it came from.
+
+**The guide is small. Why retrieve at all instead of sending all of it?**
+A fair challenge, and the project treats it as one. The whole guide is about 7,600 tokens per
+request, which a current model handles easily. Retrieval sends about 1,600, about a fifth of the
+input cost, and gives the model less to get confused by. But that is a hypothesis: the answer
+eval runs both side by side, and if the whole guide is as accurate, it wins on simplicity.
+
+**Why Claude, and why that model?**
+Claude Opus 5.5 supports structured output (a guaranteed JSON shape) and a server-side refusal
+fallback on the same request. Effort is set to low because this is a short lookup, not long
+reasoning. The model name is one setting, so a cheaper model can be compared in the eval.
+
+### About accuracy and hallucination
+
+**How do you stop it inventing fees?**
+Three layers. The prompt tells Claude to answer only from the excerpts and quote fees exactly.
+The reply must cite chunk ids. Then code checks that every amount in the answer appears in a
+cited chunk; if not, the user gets the fallback. The model's word is never the last check.
+
+**What if the model cites the right section but gets the fee wrong?**
+The amount check catches it: the wrong figure is not in the cited chunk. It checks against cited
+chunks only, not all retrieved ones, so a fee copied from a chunk that was not cited also fails,
+since the citation would point the reader at the wrong place.
+
+**What can the checks not catch?**
+An amount that is in the cited chunk but attached to the wrong service (the large-locker fee
+given for a small locker). Small bare numbers like "10 transactions" are not checked. And
+"covered" is the model's judgement. The eval measures how often these happen.
+
+**Why not use a similarity score threshold to detect unanswerable questions?**
+I tested it, and it fails: some questions the guide does not answer score higher than real ones
+("What interest rate does NCBA pay on a fixed deposit?" scored 0.731, above a real question at
+0.720). Similarity measures topic, not whether the answer is there. So that decision is made after
+retrieval, by the model and the checks.
+
+### About evaluation
+
+**How do you know it works?**
+Two question sets with expected answers: 15 in the poster's wording (10 answerable, 5 it should
+decline) and 15 in a customer's wording. Code scores answer accuracy, citation accuracy, fallback
+precision and recall, cost and latency. Retrieval is scored separately against a random baseline.
+
+**Why not use a model as a judge?**
+Fees match or they don't, so string matching after normalising ("KES." vs "Kshs", "1,750" vs
+"1750") is exact and free. A judge model would itself need evaluating.
+
+**What bugs did testing find?**
+The first matcher found "KES 5,500" inside "KES 55,000"; fixed by not matching inside longer
+numbers. "5,500.00" did not match "5,500"; fixed by normalising decimals. Three answer keys fail
+their own check because their values use the poster's shorthand. I reported those instead of
+editing the key, because changing the key to make a run pass invalidates the evaluation.
+
+**How would you improve retrieval on customer wording?**
+Hybrid search, more customer-worded questions to measure it properly, and possibly rewriting the
+question into the poster's vocabulary before searching. Each would be measured on a held-out set.
+
+### About engineering
+
+**Why pin the PDF by hash?**
+Banks republish guides under similar names. The hash guarantees every run, mine and CI's, uses
+byte-for-byte the same document, so a score means "correct against this exact edition".
+
+**Why extract by position?**
+This poster's text layer is accurate but comes out of order: a block's labels first, then its
+values. Pairing them by their position on the page rebuilds the rows; 242 of 245 drafted rows
+survived review unchanged.
+
+**How is the API protected from abuse and runaway costs?**
+Questions are capped at 500 characters; each client gets 10 questions a minute (429 with
+`Retry-After` after that); and the API stops calling Claude once the day's estimated spend reaches
+a cap (503). In production a spend limit in the Anthropic Console is the hard ceiling, because the
+in-app cap lives in memory and resets on restart.
+
+**What happens when Claude is down or the key is wrong?**
+The API returns a 503 with a fixed message; the cause goes to the log, never to the caller. A test
+covers each error type. Running the real server without a key found one the tests had missed (the
+SDK raises a `TypeError`, not an API error), which is now handled.
+
+**What do you log, and what about privacy?**
+One JSON line per request: request id, latency, tokens, cost, fallback kind and reason. Questions
+are logged because real questions are how the eval grows, but any run of six or more digits
+(account, card, phone numbers) is replaced with `[number]`. Client IPs are not logged.
+
+**How is the front end secured?**
+Text from the server is inserted as text, never as HTML, so a reply cannot inject a script; a test
+fails if the code ever uses `innerHTML`. A Content-Security-Policy header allows only the page's own
+script and styles.
+
+**How do you test without spending money?**
+A fake Claude client returns canned replies, so all 124 tests run offline in about two seconds.
+Paid runs (`make ask`, `make eval-answers`) are separate commands with a dry run that prints the
+cost first.
+
+**How would you scale it?**
+For more traffic: several instances need the rate limit and spending cap in a shared store such as
+Redis. For more banks: one transcript and one eval set per guide, chosen per request, with an
+upload flow that drafts the transcript and a person to review it.
+
+### About process
+
+**How did you work?**
+A plan before each milestone, written into a build log, then small commits on a branch, a pull
+request with CI, and a written record of what was done, why and what was learned.
+
+**What was the hardest part?**
+Getting the data right. The extraction, the hand checks and the answer key took more care than
+the model call, and they decide whether any score means anything.
+
+**What surprised you?**
+Similarity scores cannot detect unanswerable questions; more chunks made retrieval much harder
+(top-3 accuracy on customer wording fell from 0.93 to 0.67 going from 11 to 55 chunks); and a
+browser check found layout bugs that every test passed.
+
+## 8. Glossary
+
+| Term | Meaning here |
+|---|---|
+| **RAG** (retrieval-augmented generation) | Find the relevant source text first, then have the model answer from it |
+| **Transcript** | The checked, structured copy of the poster (JSON) everything else is built from |
+| **Chunk** | One table or part of a table from the transcript, the unit that is searched and cited |
+| **Embedding / vector** | A list of numbers representing a text's meaning; similar texts get similar vectors |
+| **bge-small** | The small open embedding model used here (384 numbers per text), run locally on CPU |
+| **BM25** | Classic keyword search: ranks by shared words, weighted by how rare they are |
+| **Cosine similarity** | How closely two vectors point the same way; the retrieval score |
+| **Top-k** | How many best-matching chunks are sent to the model (8 here) |
+| **hit@k** | Share of questions whose right section is among the top k results |
+| **MRR** | Mean reciprocal rank: 1 if the right section is first, 0.5 if second, and so on, averaged |
+| **Structured output** | The API guarantees the reply matches a given JSON shape |
+| **Fallback** | "The tariff guide does not cover this.", shown instead of an answer that is not covered or fails a check |
+| **Fallback kinds** | `not_covered` (the guide lacks it), `declined` (the model refused), `unverified` (an answer failed a check) |
+| **Refusal fallback** | An API option that retries on another model if the first declines on safety grounds |
+| **Effort** | A setting for how much the model reasons before answering; low here |
+| **Tokens** | The units models read and bill by; roughly three quarters of a word |
+| **SHA-256** | A fingerprint of a file's exact bytes; any change gives a different value |
+| **Rate limit** | A cap on requests per client per minute (429 when passed) |
+| **CSP** (Content-Security-Policy) | A response header telling the browser which scripts and connections the page may use |
+| **CI** | Continuous integration: GitHub runs lint and tests on every pull request |
+
+## 9. Where to find things
+
+| To see | Look at |
+|---|---|
+| The story, step by step | [build log](build-log/README.md), one entry per milestone |
+| Each decision and its evidence | [DECISIONS.md](../DECISIONS.md) |
+| Diagrams, endpoints, how to run it | [README](../README.md) |
+| Answering and the checks | `src/tariff_rag/answering.py` |
+| Scoring | `src/tariff_rag/answer_eval.py` |
+| The API and its guards | `src/tariff_rag/api.py` |
+| The web page | `web/` |
+| The question sets | `eval/` |
