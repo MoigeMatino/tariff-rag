@@ -3,7 +3,8 @@
 Endpoints:
 - POST /ask           answers a question, with citations or the fallback;
 - GET  /chunks/{id}   the source text behind a citation;
-- GET  /health        what is loaded; never calls Claude.
+- GET  /health        what is loaded; never calls Claude;
+- GET  /              the web page in `web/`, which calls the three endpoints above.
 
 `create_app` takes its parts (answerer, chunks, settings), so tests can pass a fake Claude client
 and a keyword retriever. `create_default_app` builds the real parts once, at startup:
@@ -29,12 +30,14 @@ from pathlib import Path
 import anthropic
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from tariff_rag.answering import Answer, Answerer, cost_usd
 from tariff_rag.chunking import Chunk
 
 ROOT = Path(__file__).resolve().parents[2]
+WEB_DIR = ROOT / "web"
 MAX_QUESTION_CHARS = 500
 log = logging.getLogger("tariff_rag.api")
 
@@ -201,6 +204,19 @@ def answer_fields(answer: Answer) -> dict:
     }
 
 
+# Sent with every response except FastAPI's /docs pages, which load their scripts from a CDN.
+# The page runs only its own script and styles, connects only to this server, and cannot be framed.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+DOCS_PATHS = ("/docs", "/redoc")
+
+
 def create_app(
     answerer: Answerer,
     chunks: Sequence[Chunk],
@@ -208,6 +224,7 @@ def create_app(
     settings: Settings | None = None,
     rate_limiter: RateLimiter | None = None,
     spend_guard: SpendGuard | None = None,
+    web_dir: Path | None = WEB_DIR,
 ) -> FastAPI:
     settings = settings or Settings()
     limiter = rate_limiter or RateLimiter(settings.requests_per_minute)
@@ -217,9 +234,16 @@ def create_app(
     app = FastAPI(
         title="tariff-rag",
         description="Answers questions about NCBA Bank Kenya's tariff guide, with citations.",
-        version="0.3.0",
+        version="0.4.0",
     )
     app.state.spend = spend
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        if not request.url.path.startswith(DOCS_PATHS):
+            response.headers.update(SECURITY_HEADERS)
+        return response
 
     @app.get("/health", response_model=HealthOut)
     def health() -> HealthOut:
@@ -294,6 +318,10 @@ def create_app(
             fallback_kind=answer.fallback_kind,
             citations=[CitationOut(**vars(c)) for c in answer.citations],
         )
+
+    # Mounted last, so the API routes above match first; html=True serves index.html at "/".
+    if web_dir is not None and web_dir.is_dir():
+        app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
 
     return app
 
