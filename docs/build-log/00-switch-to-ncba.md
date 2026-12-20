@@ -2,6 +2,16 @@
 
 2026-12-08. Status: done, waiting for the owner's review of the transcript and eval answers.
 
+## In plain words
+
+We changed the document the assistant answers from: Co-op Bank's fee guide was replaced by NCBA
+Bank Kenya's. The guide is a single poster PDF. We fingerprinted the exact file so every result
+refers to the same edition, read its tables by where each piece of text sits on the page, had a
+person check the draft against the printed poster, and wrote new test questions for it. The result
+is a checked transcript of the whole poster (49 sections, 267 rows) that everything else is built
+on. Searching it turned out harder than Co-op's guide: with five times as many sections sharing
+similar words, finding the right one from a customer's wording got less reliable.
+
 ## Plan
 
 Written before starting and agreed with the owner.
@@ -202,3 +212,27 @@ work on. A score threshold still cannot separate fallback questions from answera
 
 Next: milestone 1, answer generation with citation checks. The plan will be agreed before work
 starts.
+
+## Questions you could be asked
+
+Short answers; the [explainer](../explainer.md) has more.
+
+**Why fingerprint the PDF with a hash?**
+
+Banks republish guides under similar names and old editions stay online. The hash makes every run, including CI's, use byte-for-byte the same file, so a score means "correct against this edition", and the answer key stays tied to the edition it was written for.
+
+**Why not just copy the text out of the PDF?**
+
+The text is accurate, but out of order: a table's labels come out first and its values after. Plain text cannot rebuild which value belongs to which label; the position of each line on the page can.
+
+**If the extractor kept 99% of rows, why check by hand?**
+
+Because the 99% is measured on the same poster the rules were tuned on, and an extractor can be confidently wrong. A person comparing against the rendered poster is the independent check; both the draft and the corrected file are committed, so every correction is visible.
+
+**What did switching banks teach you about retrieval?**
+
+That small test sets on small documents flatter retrievers. Going from 11 to 55 chunks cut top-3 accuracy on customer wording from 0.93 to 0.67, because many sections share words like "card" and "Online/Mobile".
+
+**What mistake was caught by a person rather than a test?**
+
+The first NCBA poster found was NCBA Tanzania's. The owner caught it. Now the document's own country, edition code and regulator line are checked, not its file name.

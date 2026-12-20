@@ -12,13 +12,21 @@ How this differs from the other docs:
 
 Each entry has the same parts:
 
-1. **Plan**: what we intended to do, written before starting.
-2. **What we did**: the steps, in order, with the commits.
-3. **Why**: the reasoning behind each choice.
-4. **How**: the commands, so the step can be repeated.
-5. **Results**: numbers, with their caveats.
-6. **Learnings**: what surprised us or what we would do differently.
-7. **Open items**: what is left for the owner or a later milestone.
+1. **In plain words**: one paragraph for someone non-technical: what this step does and why it
+   matters.
+2. **Plan**: what we intended to do, written before starting.
+3. **What we did**: the steps, in order, with the commits.
+4. **Why**: the reasoning behind each choice.
+5. **How**: the commands, so the step can be repeated.
+6. **Results**: numbers, with their caveats.
+7. **Learnings**: what surprised us or what we would do differently.
+8. **Open items**: what is left for the owner or a later milestone.
+9. **Questions you could be asked**: likely interview or stakeholder questions about this step,
+   with short answers.
+
+To explain the whole project rather than one step, start with the [explainer](../explainer.md):
+the pitch, how it works, key numbers, trade-offs, what is not proven yet, interview questions and
+a glossary.
 
 ## Project goal
 
@@ -41,6 +49,6 @@ git history.
 | 1 | [Answer generation with citation checks](01-answer-generation.md) | built; live run pending credentials |
 | 2 | [Answer-level evaluation](02-answer-eval.md) | built; live run pending credentials |
 | 3 | [API endpoints](03-api.md) | done; merged in pull request #1 |
-| 4 | [Front end](04-front-end.md) | built; pull request open |
+| 4 | [Front end](04-front-end.md) | done, merged in pull request #2; real-answer check pending credentials |
 | 5 | Docker and deployment | planned |
 | 6 | Write-up | planned |

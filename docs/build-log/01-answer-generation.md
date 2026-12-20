@@ -3,6 +3,16 @@
 Started and built 2026-12-19. Status: built and tested offline; first live run waits on API
 credentials (see open items).
 
+## In plain words
+
+This is the step where the assistant starts answering. For each question it picks the 8 most
+relevant pieces of the guide, sends them to Claude, and asks for an answer in a fixed format that
+says whether the guide covers the question and which pieces the answer relies on. Then ordinary
+code, not the model, checks the answer: it must point to pieces that were actually sent, and every
+amount it states must appear in those pieces. If anything fails, the user sees "The tariff guide
+does not cover this." instead of a figure nobody could check. All of this is tested without calling
+Claude; real answers wait for API credentials.
+
 ## Plan
 
 Written before starting and agreed with the owner.
@@ -137,3 +147,27 @@ make ask Q="How much is the annual rental for a large locker?"   # needs credent
   full-context baseline (all 55 chunks, about 6,600 tokens).
 - The owner review of the transcript and eval keys from milestone 0 is still pending; answer
   scores in milestone 2 are only as good as those keys.
+
+## Questions you could be asked
+
+Short answers; the [explainer](../explainer.md) has more.
+
+**How do you stop the model inventing a fee?**
+
+The model must cite chunk ids, and code checks that every amount in the answer appears in a cited chunk. If one does not, the answer is replaced by the fallback. The prompt asks for exact quotes; the code verifies it.
+
+**Why a fixed JSON reply instead of free text?**
+
+The decision "does the guide cover this?" becomes a true/false field, not a phrase the code has to spot. Structured output guarantees the shape, so nothing is parsed out of prose.
+
+**Why 8 chunks and not 3?**
+
+On customer wording the right section was in the top 3 only 0.67 of the time, and chunks are small (at most 277 tokens), so 8 costs little and gives the model more chance of seeing the right one. The eval measures whether 8 is right.
+
+**Why check amounts against cited chunks and not all retrieved ones?**
+
+A fee copied from a chunk that was sent but not cited would pass, while the citation points the reader at the wrong section. A test covers exactly that case.
+
+**How do you test code that calls a paid API?**
+
+A fake client returns canned replies and records the request, so tests check both the request we send and how each kind of reply (valid, invented id, invented fee, refusal, cut off, bad JSON) is handled, with no API calls.

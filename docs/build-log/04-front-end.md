@@ -1,6 +1,17 @@
 # 04. Front end
 
-Started and built 2026-12-19. Status: built; in review as a pull request. Branch `m4-web`.
+Started and built 2026-12-19. Status: done, merged in pull request #2; the check with a real
+Claude answer waits on credentials. Branch `m4-web`.
+
+## In plain words
+
+This step adds the page people actually use. You type a question (or pick an example), and the
+answer appears with its sources as buttons; selecting a source shows the exact lines of the guide
+the answer was checked against. When the guide does not cover a question, or the service is busy or
+down, the page says so in plain words. It is plain HTML, CSS and JavaScript served by the same
+program as the API, with protections that stop anything in an answer from running as code on the
+page. It was checked in a real browser at desktop and phone sizes, which found two problems the
+tests had missed.
 
 ## Plan
 
@@ -133,3 +144,27 @@ and visible focus rings, but it has not been tried with a screen reader.
 - **Milestone 5:** the page is served by the same container as the API, so deploying the API
   deploys the page. `WEB_DIR` is found relative to the source tree; the Docker image must keep
   `web/` beside `src/`.
+
+## Questions you could be asked
+
+Short answers; the [explainer](../explainer.md) has more.
+
+**Why no React or other framework?**
+
+The page is one form, one answer area and a list of sources. A framework would add a Node toolchain, a build step before every deploy and dependencies to patch, with no visible gain at this size.
+
+**How do you stop an answer injecting code into the page?**
+
+Everything from the server is inserted as text (textContent), never as HTML, and a test fails if the script ever uses innerHTML. A Content-Security-Policy header also lets the page run only its own script.
+
+**How does a user check an answer?**
+
+Each citation is a button. Selecting it fetches that chunk from the API and shows the exact lines of the guide the answer was checked against, with the section and page.
+
+**Why don't example questions ask straight away?**
+
+Each question is a paid Claude call. An example fills the box, so nothing is spent until the user presses Ask.
+
+**How did you test the page without JavaScript tests?**
+
+By driving headless Chrome through every state (answer, source, not covered, unverified, rate limit, blank question, service down, phone width) against the real server and a copy using the fake Claude client. It found a spacing bug and a missing favicon that every test had passed.
