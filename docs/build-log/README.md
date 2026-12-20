@@ -50,5 +50,5 @@ git history.
 | 2 | [Answer-level evaluation](02-answer-eval.md) | built; live run pending credentials |
 | 3 | [API endpoints](03-api.md) | done; merged in pull request #1 |
 | 4 | [Front end](04-front-end.md) | done, merged in pull request #2; real-answer check pending credentials |
-| 5 | Docker and deployment | planned |
+| 5 | [Docker and deployment](05-deploy.md) | built; live deploy waits on Render account and API key |
 | 6 | Write-up | planned |
