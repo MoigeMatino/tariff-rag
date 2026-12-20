@@ -270,3 +270,39 @@ already, but drawing it needs the PDF or rendered page images in the deployed se
 PDF is kept out of the repository. JavaScript unit tests were also left out: they need a Node
 toolchain, and the script's logic is thin. It was checked instead by driving headless Chrome
 through every state (build log 04).
+
+## 013. Deploy one container to Render; precompute the index; count clients by the proxy's address
+
+Date: 2026-12-20. Build log: [05](docs/build-log/05-deploy.md). Operating manual:
+[runbook](docs/runbook.md).
+
+Chosen: one Docker image holding the API, the web page, the embedding model and precomputed chunk
+vectors, deployed to a Render web service described in `render.yaml`. Render deploys a commit on
+`main` once CI (tests, and the same image built and smoke-tested at 512 MB) passes.
+
+- **Precompute the chunk vectors when the image is built.** Embedding the 55 chunks at startup
+  took 380 MB of extra memory and about 17 seconds, and gave the same vectors every time. With
+  them built into the image, the app uses about 345 MB and fits Render's 512 MB instances. The
+  saved vectors carry a stamp (model name, hash of the chunks) and the app refuses to start on a
+  mismatch, because a stale index would quietly send Claude the wrong chunks.
+- **The model and index inside the image**, so a deploy or a wake-up downloads nothing and
+  depends on no outside service but Claude.
+- **Client address from the last `X-Forwarded-For` entry**, in the app, not uvicorn's
+  `--proxy-headers`. Measured: uvicorn trusting all proxies takes the first entry, which the client
+  writes, so a client could pick a fresh rate-limit allowance per request. The last entry is the
+  one Render's proxy adds. Render's docs don't describe the header; the runbook has a one-call
+  check to confirm it after the first deploy.
+- **Three spending layers.** The per-client rate limit; the in-app daily cap; and a spend limit on
+  a dedicated Anthropic key, which is the only one that survives restarts (the free plan restarts
+  whenever it sleeps).
+- **Free plan first.** Measured at the free plan's 0.1 CPU: about 3 minutes 15 seconds to start
+  (the Anthropic SDK import alone takes 97 seconds there) and about 6 seconds of embedding per
+  question. At Starter's 0.5 CPU: about 30 seconds and 0.3 seconds. The free plan costs nothing but
+  makes the first visitor after 15 idle minutes wait several minutes; Starter ($7 a month) stays
+  awake. The plan is one line in `render.yaml`.
+
+Rejected: a separate static host for the page (two deploys, and CORS); building the index at
+startup in the deployed service (does not fit in 512 MB); a hosted vector database (55 vectors fit
+in 84 KB); uvicorn's proxy headers (spoofable, measured). Not done yet: dropping the PDF
+libraries from the image (they are needed only to build the transcript and make up part of its
+934 MB).

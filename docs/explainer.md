@@ -48,7 +48,9 @@ Contents:
 > poster-worded questions but only 2 of 3 customer-worded ones, which is the known weak spot.
 >
 > It runs as a FastAPI service with a rate limit, a daily spending cap and logs that mask account
-> numbers, plus a plain web page where each citation opens the exact source text.
+> numbers, plus a plain web page where each citation opens the exact source text. It ships as one
+> Docker image to Render. To fit Render's 512 MB servers I moved the chunk embedding from startup
+> to image build time, which halved memory from about 740 MB to about 345 MB.
 
 ### For a non-technical stakeholder
 
@@ -73,13 +75,15 @@ different times.
    grids are typed by hand. The result is the transcript, a JSON file that is the single source of
    truth.
 
-**Stage 2: when the app starts.**
+**Stage 2: when the Docker image is built, and when the app starts.**
 
 4. Split the transcript into 55 chunks. A chunk never mixes two tables, and each row is written
    as `column: value` pairs, for example
    `Service: Annual rental - Large locker | Charge: KES. 5,500`.
 5. Turn each chunk into a vector (a list of 384 numbers that captures its meaning) with a small
-   local model, bge-small. Keep them in memory.
+   local model, bge-small. This happens once, when the Docker image is built; the vectors are
+   saved with a stamp, and at startup the app loads them, refusing to start if the stamp says
+   they were made from different chunks or another model.
 
 **Stage 3: for every question.**
 
@@ -93,7 +97,8 @@ different times.
 
 **Around it:** an API (`POST /ask`, `GET /chunks/{id}`, `GET /health`), a per-client rate limit, a
 daily spending cap, one JSON log line per request with long numbers masked, and a web page served
-by the same app.
+by the same app. It all ships as one Docker image, deployed to Render whenever a change merged
+into `main` passes CI.
 
 ## 3. Key numbers
 
@@ -108,9 +113,11 @@ by the same app.
 | Retrieval, customer wording (15 questions) | vector: hit@1 0.47, hit@3 0.67; BM25: 0.33, 0.40 | build log 00 |
 | Input per question | vector top 8: about 1,600 tokens (about $0.006); whole guide: about 7,600 (about $0.03) | `make eval-answers ARGS=--dry-run` |
 | Full answer eval | 60 calls, about $1.10 of input plus output | dry run, build log 02 |
-| Tests | 124, none of which call Claude | `make check` |
+| Tests | 133, none of which call Claude | `make check` |
 | Guards | 500 characters per question, 10 questions a minute per client, $2 a day | `api.py` |
-| Memory | about 740 MB with the embedding model when every chunk is embedded at startup; about 340 MB when only questions are embedded | measured for milestone 5 |
+| Memory | about 740 MB when every chunk was embedded at startup; about 345 MB with the vectors precomputed (Render's small servers have 512 MB) | build log 05 |
+| Startup in the container | about 3 min 15 s at 0.1 CPU (Render free), about 30 s at 0.5 CPU (Starter); the Anthropic SDK import is the biggest part | build log 05 |
+| Docker image | 934 MB, including the embedding model | build log 05 |
 
 **Answer accuracy is not in this table because it has not been measured yet.** The eval is
 built and tested, but the live run needs API credentials.
@@ -130,6 +137,7 @@ Each links to its record in [DECISIONS.md](../DECISIONS.md).
 | **One branch and pull request per milestone** (010) | CI and review happen before a change lands | Slower than pushing straight to `main` |
 | **Plain errors, in-memory limits, masked logs** (011) | Callers can't fix server errors and shouldn't see internals; one instance needs no shared store | Limits reset on restart and don't work across several instances |
 | **Plain-file front end on the same server** (012) | No build step, no CORS, one deploy | No component framework if the page grows a lot |
+| **One container on Render, index precomputed** (013) | Fits 512 MB; nothing downloads at startup; deploys only after CI passes | Free plan sleeps and starts slowly (minutes at 0.1 CPU); the image is large |
 
 ## 5. What is not proven yet
 
@@ -145,7 +153,10 @@ Say these plainly; they make the rest more credible.
   them against the poster.
 - **Customer wording.** Retrieval finds the right section in the top 3 for only 10 of 15
   customer-worded questions. Sending 8 chunks instead of 3 is the current mitigation.
-- **Deployment.** In progress (milestone 5).
+- **The live service.** The image, blueprint and runbook are built and tested in a container with
+  Render's limits, but it is not deployed until there is a Render account and an API key. How
+  Render's proxy fills `X-Forwarded-For` is reasoned, not yet checked (the runbook has a one-call
+  check).
 
 ## 6. What I would do differently or next
 
@@ -157,6 +168,9 @@ Say these plainly; they make the rest more credible.
   vectors on paraphrase.
 - **Prompt caching if the whole guide wins.** The guide would be a fixed prefix, so repeated
   requests would read it from cache at a fraction of the price.
+- **A lighter image and faster start.** The PDF libraries are only needed to build the
+  transcript and could leave the image; if the whole-guide configuration wins the eval, the
+  embedding model could go too.
 - **Let a bank upload its own guide.** The extractor reads its layout settings from
   `data/source.json`, which is a start, but a new poster still needs review by a person.
 
@@ -271,6 +285,48 @@ For more traffic: several instances need the rate limit and spending cap in a sh
 Redis. For more banks: one transcript and one eval set per guide, chosen per request, with an
 upload flow that drafts the transcript and a person to review it.
 
+### About deployment
+
+**How is it deployed?**
+One Docker image with the API, the web page, the embedding model and the precomputed chunk
+vectors, run by Render as a web service described in `render.yaml`. Merging into `main` deploys
+it, but only after CI passes; CI builds the same image, runs it with 512 MB of memory and
+smoke-tests it.
+
+**What was the hardest deployment problem?**
+Memory. The app needed about 740 MB and Render's small servers have 512 MB. Measuring each step
+showed that embedding all 55 chunks at startup cost about 380 MB and 17 seconds, for the same
+result every time. Moving it to image build time brought the app down to about 345 MB.
+
+**How do you know the deployed index matches the data?**
+The saved vectors carry a stamp: the model's name and a hash of every chunk's id and text. At
+startup the app compares it with the chunks it is about to serve and refuses to start on a
+mismatch. A stale index would not crash anything; it would quietly send Claude the wrong chunks,
+which is worse.
+
+**Why is the free plan slow to start?**
+It has a tenth of a CPU. Measured in a container with the same limits, startup takes about three
+minutes, and importing the Anthropic SDK alone takes about 97 seconds of that. At half a CPU
+(the $7 plan) it is about 30 seconds. The free plan also sleeps after 15 idle minutes, so a
+visitor can hit the slow start. It is a cost-versus-experience choice, one line in `render.yaml`.
+
+**How does the rate limit work behind a proxy?**
+Behind Render's proxy every request comes from the proxy, so the client's address comes from the
+`X-Forwarded-For` header. The obvious setting (uvicorn's `--proxy-headers`) takes the first entry,
+and testing showed a client can write that one itself and get a fresh allowance per request. The
+app takes the last entry instead, the one the proxy adds. A test checks that a forged entry is
+ignored.
+
+**How do you keep secrets out?**
+The API key is entered in Render's dashboard and never in git. `.dockerignore` keeps `.env` and
+the bank's PDF out of the image, and the image runs as a non-root user. The deployment has its own
+key with a spend limit, so it can be revoked or capped without touching anything else.
+
+**What happens during a bad deploy?**
+Render sends traffic to a new version only after its health check passes; a version that never
+becomes healthy is cancelled and the old one keeps serving. For a bad version that is healthy,
+the runbook covers rolling back to the previous deploy and reverting the commit.
+
 ### About process
 
 **How did you work?**
@@ -310,6 +366,14 @@ browser check found layout bugs that every test passed.
 | **Rate limit** | A cap on requests per client per minute (429 when passed) |
 | **CSP** (Content-Security-Policy) | A response header telling the browser which scripts and connections the page may use |
 | **CI** | Continuous integration: GitHub runs lint and tests on every pull request |
+| **Docker image / container** | A packaged copy of the program and everything it needs; a container is a running image |
+| **Render** | The hosting service that runs the container at a public address |
+| **Blueprint** (`render.yaml`) | A file in the repository that describes the Render service, so its setup is versioned |
+| **Health check** | A cheap request (`/health`) the host uses to decide whether a new version is ready for traffic |
+| **Cold start** | The wait when a sleeping service is woken and has to start up again |
+| **X-Forwarded-For** | A header in which proxies record the addresses a request passed through |
+| **Smoke test** | A quick check that a running service answers its basic requests (`make smoke`) |
+| **Runbook** | The operating manual for the live service (`docs/runbook.md`) |
 
 ## 9. Where to find things
 
@@ -322,4 +386,5 @@ browser check found layout bugs that every test passed.
 | Scoring | `src/tariff_rag/answer_eval.py` |
 | The API and its guards | `src/tariff_rag/api.py` |
 | The web page | `web/` |
+| The container and deployment | `Dockerfile`, `render.yaml`, [runbook](runbook.md) |
 | The question sets | `eval/` |

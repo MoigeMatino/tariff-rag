@@ -2,8 +2,8 @@
 
 Status: in progress. Source pinning, extraction, table-aware chunking, BM25 and vector retrieval,
 a retrieval eval, answer generation with checked citations and fallback, an answer-level eval,
-an HTTP API and a web page are built; the answer eval has not been run against Claude yet, and
-the service is not deployed. See [Status](#status) and the [build log](docs/build-log/README.md).
+an HTTP API, a web page and a Docker image with a Render blueprint are built; the answer eval has
+not been run against Claude yet, and the service is not live yet. See [Status](#status) and the [build log](docs/build-log/README.md).
 
 A question-answering assistant over NCBA Bank Kenya's published tariff guide. The goal: answer
 questions like "how much is an over-the-counter withdrawal of Kshs 50,000?" with the fee, a
@@ -66,9 +66,11 @@ flowchart TD
         review --> transcript[("Transcript JSON, committed: 49 sections, 267 rows")]
     end
 
-    subgraph startup["2. When the app starts: build the search index"]
-        chunker["Split by table into 55 chunks, each with section, page and poster region"] --> embedChunks["Embed every chunk with bge-small"]
-        embedChunks --> vectorIndex[("Vector index in memory")]
+    subgraph startup["2. When the Docker image is built, then each time the app starts"]
+        chunker["Split by table into 55 chunks, each with section, page and poster region"] --> embedChunks["make index: embed every chunk with bge-small, save the vectors with a stamp"]
+        embedChunks --> loadIndex{"At startup: stamp matches the chunks and model?"}
+        loadIndex -->|"no"| staleIndex(["Refuse to start: stale index"])
+        loadIndex -->|"yes"| vectorIndex[("Vector index in memory")]
     end
 
     subgraph perQuestion["3. For every question: answer it"]
@@ -97,8 +99,8 @@ flowchart TD
 ```
 
 Stage 1 is a reviewed build step, not something users trigger: a new edition means a new hash,
-a new transcript and new eval questions. Stage 2 takes a few seconds at startup, since the guide
-is small enough to index in memory. In stage 3, everything after the Claude call is plain code,
+a new transcript and new eval questions. Stage 2 embeds the chunks once, when the image is built;
+at startup the app only loads the saved vectors, which keeps it within 512 MB of memory. In stage 3, everything after the Claude call is plain code,
 so nothing is shown just because the model wrote it.
 
 ## Extraction and loading
@@ -280,13 +282,45 @@ build step.
 - The footer says answers come only from the published guide, to confirm fees with NCBA, and that
   the project is independent of NCBA. The page uses neutral colours, not the bank's branding.
 
+## Deployment
+
+Built in [build log 05](docs/build-log/05-deploy.md); operating manual in
+[docs/runbook.md](docs/runbook.md).
+
+- **One Docker image** (`Dockerfile`): the API, the web page, the embedding model and the chunk
+  vectors, computed when the image is built (`make index`) so the service embeds only questions.
+  It runs as a non-root user and holds no PDF, `.env`, eval sets or tests.
+- **Render** (`render.yaml`): a Docker web service, health check on `/health`, deployed when a
+  commit on `main` passes CI. The API key is a secret entered in Render's dashboard.
+- **CI** builds the same image, runs it with 512 MB of memory and runs `make smoke` against it.
+
+Measured in a container with the free plan's limits (0.1 CPU, 512 MB) and Starter's (0.5 CPU):
+
+| | Free (0.1 CPU) | Starter (0.5 CPU) |
+|---|---|---|
+| Memory in use | about 345 MB of 512 | about 345 MB of 512 |
+| Startup | about 3 min 15 s | about 30 s |
+| Embedding one question | about 6 s | about 0.3 s |
+
+Before precomputing the vectors the app needed about 740 MB, more than either plan has. Most of
+the remaining startup is importing the Anthropic SDK (97 s at 0.1 CPU). On the free plan the
+service sleeps after 15 idle minutes, so the next visitor waits for the wake-up and the startup.
+
+```bash
+docker build -t tariff-rag .
+docker run --rm -p 8000:10000 -e ANTHROPIC_API_KEY tariff-rag   # http://localhost:8000/
+make smoke URL=http://localhost:8000                            # add ARGS=--ask for one paid question
+```
+
 ## Guardrails
 
 - Every amount in an answer must appear in a chunk it cites; otherwise fall back.
 - The system prompt limits answers to the excerpts, forbids recommendations, and treats the
   question as a question, never as instructions.
 - Questions are limited to 500 characters.
-- A per-client rate limit and a daily spending cap protect the Claude bill.
+- A per-client rate limit and a daily spending cap protect the Claude bill. Behind Render's proxy,
+  clients are counted by the address the proxy appends to `X-Forwarded-For`, which a client
+  cannot forge; in production a spend limit on the deployment's own API key is the hard ceiling.
 - Each request logs one JSON line: request id, latency, tokens, cost, fallback and reason. Runs of
   six or more digits in the question (account, card, phone numbers) are logged as `[number]`.
 
@@ -356,14 +390,16 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
   daily spending cap, clean error responses and masked request logs. `make serve`.
 - The web page at `/`: questions, answers with expandable sources, a message for each fallback
   kind and error, and security headers.
-- 124 tests and CI running lint and tests. The answering and API tests use a fake Claude client;
+- A Docker image that fits Render's 512 MB instances, with the chunk vectors precomputed, a
+  Render blueprint, `make smoke` and a runbook.
+- 133 tests, and CI running lint and tests and building and smoke-testing the image. The answering and API tests use a fake Claude client;
   no test calls Claude.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))
 
 - A live run of the answer eval (needs API credentials). Answers have not been scored yet.
 - Hybrid retrieval.
-- Deployment.
+- The live deployment (needs the owner's Render account and an API key).
 - Highlighting the cited region on an image of the poster (the API already returns it).
 
 ## Run it
@@ -382,7 +418,9 @@ make eval-retrieval     # BM25 vs vector; downloads bge-small (~130 MB) on first
 make ask Q="How much is the annual rental for a large locker?"   # calls the Claude API
 make eval-answers ARGS=--dry-run   # calls, tokens and cost of a full answer eval, no API calls
 make eval-answers                   # 60 API calls, about $1-2
+make index                          # precompute the chunk vectors (the Docker build does this too)
 make serve                          # the web page at localhost:8000, API docs at /docs
+make smoke URL=http://localhost:8000   # check a running service; ARGS=--ask asks one paid question
 ```
 
 To explain the project to a stakeholder or an interviewer, start with the
