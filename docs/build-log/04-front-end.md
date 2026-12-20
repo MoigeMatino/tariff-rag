@@ -187,20 +187,31 @@ a bracket, the textarea's resize handle looking out of place, and amounts wrappi
 fifth finding was in the scratch fake, not the page: it chose its canned reply by searching the
 whole prompt, including retrieved chunks, so a "personal loan" question got an account answer.
 
-`make check`: 134 passed (133 before, plus the independence test).
+`make check`: 137 passed (133 before, plus the independence test and three caching tests).
 
 ![The redesigned page with an answer and its source table](../images/web-answer.png)
 
 The screenshot comes from the scratch app with a fake Claude client; the answer's figures and the
 table are the guide's.
 
+**Found after the owner's first look.** The owner reported the page looked "very weird" on
+localhost. The server was serving the new files correctly (checked in a fresh browser), so the
+browser was mixing them with cached old ones: the server sent no `Cache-Control`, so the browser
+guessed a lifetime from `Last-Modified` and kept yesterday's `style.css` and `app.js` beside the new
+`index.html`. New markup with old styles matches no class names. Fixed by sending
+`Cache-Control: no-cache` on every response, so the browser rechecks each file on every load; an
+unchanged file is a 304 with no body. Two tests cover it. After a deploy, every visitor gets the
+new files together. (Immediate fix for an open tab: a hard refresh, Ctrl+Shift+R.)
+
 **Learnings.**
 
-1. **Take brand colours from the source, then measure contrast.** The brand blue is a fill colour;
+1. **Test in a browser that has seen the old version.** Every headless check started with an
+   empty cache, which is exactly the case where caching bugs can't show.
+2. **Take brand colours from the source, then measure contrast.** The brand blue is a fill colour;
    as text on white it fails accessibility. One script settled which pairings are usable.
-2. **Show the evidence, don't just claim it.** Highlighting the matching rows turns "checked
+3. **Show the evidence, don't just claim it.** Highlighting the matching rows turns "checked
    against the guide" from a badge into something a reader can see.
-3. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
+4. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
    the wrong answer for one question; key fakes on exactly what the real system keys on.
 
 ## Questions you could be asked

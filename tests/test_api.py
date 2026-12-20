@@ -291,3 +291,13 @@ def test_page_says_it_is_independent_of_the_bank():
     notice = page.index("not affiliated with NCBA")
     assert notice < page.index("<main")
     assert "ncba" not in page.lower().split("<title>")[1].split("</title>")[0]
+
+
+@pytest.mark.parametrize("path", ["/", "/app.js", "/style.css"])
+def test_page_files_are_revalidated_on_every_load(path):
+    # Otherwise a browser can mix a new page with old cached styles and script after a deploy.
+    client, _ = make_client()
+    first = client.get(path)
+    assert first.headers["cache-control"] == "no-cache"
+    again = client.get(path, headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304  # unchanged files cost almost nothing to recheck
