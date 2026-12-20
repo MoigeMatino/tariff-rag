@@ -40,6 +40,24 @@
 
   <main class="wrap main">
     <section class="ask-card" aria-label="Ask a question">
+      <!-- Shown only when the server has no Claude API key: someone running it locally before
+           `make setup`. The hosted service always has a key, so visitors never see this. -->
+      <aside id="byok" class="byok" aria-labelledby="byok-title" hidden>
+        <svg class="byok-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l3 3M14 9l2 2"/></svg>
+        <div>
+          <h2 id="byok-title" class="byok-title">Bring your own key</h2>
+          <p class="byok-lede">This copy of the assistant runs on your computer, so it answers with
+            your own Claude API key. It isn't set up yet.</p>
+          <ol class="byok-steps">
+            <li>Create a key in the <a href="https://console.anthropic.com/settings/keys" rel="noopener noreferrer" target="_blank">Claude Console<span class="visually-hidden"> (opens in a new tab)</span></a>,
+              and set a monthly spend limit there.</li>
+            <li>In the project folder, run <code>make setup</code> and paste the key. You won't see it as you type.</li>
+            <li>Restart <code>make serve</code> and reload this page.</li>
+          </ol>
+          <p class="byok-note">Your key is saved only in <code>.env</code> on this computer and is sent only to
+            Anthropic. Each question costs about a cent.</p>
+        </div>
+      </aside>
       <form id="ask-form" class="ask" novalidate>
         <label for="question" class="ask-label">What would you like to know?</label>
         <div class="ask-field">

@@ -183,6 +183,37 @@ class HealthOut(BaseModel):
     chunks: int
     model: str
     retriever: str
+    claude_key: bool  # whether a Claude credential is set up; never the credential itself
+
+
+def has_claude_credentials(client) -> bool:
+    """Whether the Anthropic client found a credential: an API key, a token or an
+    `ant auth login` profile. Looks only at whether one is present, never at its value."""
+    return any(getattr(client, name, None) for name in ("api_key", "auth_token", "credentials"))
+
+
+def make_claude_client(
+    factory: Callable[..., anthropic.Anthropic] = anthropic.Anthropic,
+) -> tuple[anthropic.Anthropic, bool]:
+    """The Claude client, and whether it has a credential to call with.
+
+    The SDK raises CredentialsError on construction when it is pointed at an `ant` profile it
+    cannot load (a missing or broken config file). That is the same situation for a user as
+    having no key, so the app starts anyway and the page shows the bring-your-own-key steps.
+    The placeholder client is never called: /ask refuses without a credential.
+    """
+    try:
+        client = factory()
+    except anthropic.CredentialsError as e:
+        log.warning("Claude credentials could not be loaded (%s)", type(e).__name__)
+        return factory(api_key="no-key-configured"), False
+    return client, has_claude_credentials(client)
+
+
+NO_KEY_DETAIL = (
+    "No Claude API key is set up for this copy of the assistant. Bring your own key: run "
+    "`make setup` in the project folder, then restart `make serve`."
+)
 
 
 def unavailable(request_id: str, retry_after: int | None = None) -> JSONResponse:
@@ -243,6 +274,7 @@ def create_app(
     rate_limiter: RateLimiter | None = None,
     spend_guard: SpendGuard | None = None,
     web_dir: Path | None = WEB_DIR,
+    claude_key: bool = True,
 ) -> FastAPI:
     settings = settings or Settings()
     limiter = rate_limiter or RateLimiter(settings.requests_per_minute)
@@ -275,6 +307,7 @@ def create_app(
             chunks=len(by_id),
             model=answerer.model,
             retriever=answerer.retriever.name,
+            claude_key=claude_key,
         )
 
     @app.get("/chunks/{chunk_id}", response_model=ChunkOut)
@@ -309,6 +342,14 @@ def create_app(
                 {"detail": "Too many questions. Please wait a minute and try again."},
                 status_code=429,
                 headers={"Retry-After": str(wait), "X-Request-ID": request_id},
+            )
+        if not claude_key:
+            # Someone running it locally before `make setup`: say how to fix it, spend nothing.
+            log_ask(request_id, body.question, started, 503, error="no api key")
+            return JSONResponse(
+                {"detail": NO_KEY_DETAIL, "code": "no_api_key"},
+                status_code=503,
+                headers={"X-Request-ID": request_id},
             )
         if not spend.allows_call():
             log_ask(request_id, body.question, started, 503, error="daily budget reached")
@@ -371,5 +412,10 @@ def create_default_app() -> FastAPI:
     else:
         log.info("no precomputed index; embedding %d chunks at startup", len(chunks))
         retriever = VectorRetriever(chunks, embedder)
-    answerer = Answerer(retriever, anthropic.Anthropic(), edition=source["edition"])
-    return create_app(answerer, chunks, source["edition"], Settings.from_env())
+    client, claude_key = make_claude_client()
+    if not claude_key:
+        log.warning("no Claude API key found: run `make setup` (bring your own key)")
+    answerer = Answerer(retriever, client, edition=source["edition"])
+    return create_app(
+        answerer, chunks, source["edition"], Settings.from_env(), claude_key=claude_key
+    )
