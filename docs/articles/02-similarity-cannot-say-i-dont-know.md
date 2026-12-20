@@ -104,7 +104,7 @@ Third, don't trust the reply. Before anything is shown, plain code checks it (si
 repo):
 
 ```python
-cited = [by_id[cid] for cid in reply.citations]       # every id must be a chunk we sent
+cited = [by_id[cid] for cid in reply.citations]  # every id must be a chunk we sent
 backed = numbers_in(question).union(*(numbers_in(c.text) for c in cited))
 unbacked = [a for a in amounts_in(reply.answer) if a not in backed]
 ```

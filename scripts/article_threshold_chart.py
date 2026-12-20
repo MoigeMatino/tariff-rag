@@ -107,7 +107,8 @@ def svg(rows) -> str:
         v = X_MIN + i * 0.05
         gx = x(v)
         parts.append(
-            f'<line x1="{gx:.1f}" y1="120" x2="{gx:.1f}" y2="345" stroke="{GRID}" stroke-width="1"/>'
+            f'<line x1="{gx:.1f}" y1="120" x2="{gx:.1f}" y2="345" '
+            f'stroke="{GRID}" stroke-width="1"/>'
         )
         parts.append(text(gx, 368, f"{v:.2f}", size=13, fill=MUTED, anchor="middle"))
     parts.append(
