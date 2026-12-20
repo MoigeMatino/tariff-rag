@@ -3,6 +3,15 @@
 Started and built 2026-12-19. Status: done. Branch `m3-api`, merged through pull request #1 (the
 first milestone to use one; DECISIONS 010).
 
+## In plain words
+
+This step puts the assistant behind a web address, so other programs (and next, a web page) can
+use it. It offers three operations: ask a question, fetch the guide text behind a citation, and
+report whether the service is healthy. It is protected for running in public: questions have a
+length limit, each user can ask only so many per minute, and it stops calling Claude once the day's
+estimated spend reaches a cap. When something goes wrong, users get a plain "try again later" while
+the details go to a log, and account or phone numbers typed into questions are masked in that log.
+
 ## Plan
 
 Written before starting and approved by the owner, together with adding `httpx` as a dev
@@ -137,3 +146,27 @@ parts so that tests run without credentials or model downloads.
   `--proxy-headers` and the proxy's address trusted, or every user shares one rate limit.
   Milestone 5.
 - The limits are per instance and reset on restart; fine for one instance.
+
+## Questions you could be asked
+
+Short answers; the [explainer](../explainer.md) has more.
+
+**What does the API expose, and why only that?**
+
+Ask a question, fetch a chunk's text, and a health check. The front end needs exactly these; the model's raw text and token counts stay in the log, not the response.
+
+**How do you protect the Claude bill?**
+
+A 500-character limit per question, 10 questions a minute per client, and a daily spending cap estimated from token counts. In production, a spend limit on the Anthropic account is the hard ceiling, because the in-app cap resets on restart.
+
+**Why return 503 for every Claude failure?**
+
+The caller can't fix a bad key, Claude's rate limit or a network error, and detailed error text can leak details of the setup. The cause goes to the log with a request id.
+
+**What bug did the tests miss, and how was it found?**
+
+With no credentials, the SDK raises a TypeError rather than an API error, so the first version returned a bare 500. Running the real server found it; it now returns the 503, and a test covers it.
+
+**Why are the limits in memory instead of Redis?**
+
+One instance is the plan, and in-memory is enough for one. Several instances would each keep their own counts, so the limits would need a shared store then.

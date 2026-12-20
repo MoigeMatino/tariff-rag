@@ -3,6 +3,16 @@
 Started and built 2026-12-19. Status: built and tested offline; the live run waits on API
 credentials (see open items).
 
+## In plain words
+
+This step measures whether the answers are right. Every test question is run through the
+assistant and scored by code: does the answer contain the expected fee, does it cite the right part
+of the guide, and does it decline the questions the guide does not cover? It also records cost and
+speed, and compares the normal setup (8 relevant pieces) with simply sending the whole guide every
+time, which is the simplest alternative the extra machinery has to beat. Building it found two
+scoring bugs and three test answers that could never pass, before any money was spent. The live
+run waits for API credentials.
+
 ## Plan
 
 Written before starting. The owner approved starting milestone 2 and asked for a diagram of how a
@@ -183,3 +193,27 @@ make eval-answers                   # the real run, needs credentials
   `eval/`; I will not edit it.
 - Confirm the end-to-end diagram ("From the guide to an answer") renders on GitHub.
 - The milestone 0 review of the transcript and eval keys is still pending.
+
+## Questions you could be asked
+
+Short answers; the [explainer](../explainer.md) has more.
+
+**How do you score answers without a model as judge?**
+
+Each question lists the values a correct answer must contain. Both sides are normalised ("KES.", "Kshs" and "KES" become one form; "1 ,750", "1,750" and "1750.00" become 1750) and matched, never inside a longer number. Fees match or they don't.
+
+**What is the full-context baseline and why include it?**
+
+Sending the whole guide (about 7,600 tokens per request) instead of retrieving 8 chunks (about 1,600). It is the simplest possible design; retrieval has to be more accurate, or as accurate and cheaper, to earn its place.
+
+**What did you find before spending anything?**
+
+A matcher bug ("KES 5,500" matched inside "KES 55,000"), a decimals bug, and three answer-key entries whose own expected answer fails their check. The key was not edited; the report flags them for the owner.
+
+**Why not tune the prompt until the scores are good?**
+
+With 30 questions and no held-out set, tuning to these scores would fit the test set and the numbers would stop meaning anything. Tuning needs a separate set to confirm on.
+
+**What would a false fallback tell you?**
+
+Depends on its recorded reason: "model said not covered" usually means retrieval missed the section; "amounts not found" means the model stated a figure the check could not back, either an invented fee or a check that is too strict. The report keeps the model's text to tell which.

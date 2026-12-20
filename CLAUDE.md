@@ -28,7 +28,10 @@ more than cleverness.
   commit, and replace the eval sets with new drafts written for that source in the same piece of
   work. Record the change in `docs/build-log/` and `DECISIONS.md`.
 - Document every milestone in `docs/build-log/`: the plan before starting, then what was done,
-  why, how, and what was learned.
+  why, how, and what was learned. Each entry also opens with "In plain words" (one paragraph for a
+  non-technical reader) and ends with "Questions you could be asked" (likely interview or
+  stakeholder questions, with short answers). Keep `docs/explainer.md` current: the owner studies
+  from it.
 - Do not add dependencies without asking first.
 - Work on one branch per milestone (for example `m3-api`), commit in small logical steps with
   clear messages, push the branch, and open a pull request into `main` on GitHub. CI must pass.
