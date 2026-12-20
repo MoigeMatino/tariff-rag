@@ -1,4 +1,4 @@
-.PHONY: install lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers index serve smoke check
+.PHONY: install setup lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers index serve smoke check
 
 install:
 	uv sync
@@ -33,6 +33,11 @@ eval-answers:
 
 index:
 	uv run python scripts/build_index.py
+
+# Bring your own key: asks for a Claude API key (hidden), checks it, saves it in .env.
+# ARGS=--check checks the saved key without changing anything.
+setup:
+	uv run python scripts/setup.py $(ARGS)
 
 serve:
 	uv run uvicorn --factory tariff_rag.api:create_default_app --port 8000
