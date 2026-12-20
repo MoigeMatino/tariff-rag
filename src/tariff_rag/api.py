@@ -46,13 +46,31 @@ log = logging.getLogger("tariff_rag.api")
 class Settings:
     requests_per_minute: int = 10  # per client, on /ask only
     daily_budget_usd: float = 2.00  # estimated Claude spend per UTC day, across all clients
+    behind_proxy: bool = False  # take the client address from X-Forwarded-For (see client_ip)
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
             requests_per_minute=int(os.environ.get("TARIFF_RATE_LIMIT_PER_MINUTE", 10)),
             daily_budget_usd=float(os.environ.get("TARIFF_DAILY_BUDGET_USD", 2.00)),
+            behind_proxy=os.environ.get("TARIFF_BEHIND_PROXY", "") == "1",
         )
+
+
+def client_ip(request: Request, behind_proxy: bool) -> str:
+    """The address the rate limit counts requests against.
+
+    Behind a proxy such as Render's, every request arrives from the proxy, so the client's own
+    address has to come from X-Forwarded-For. Only the last entry is used: the proxy appends the
+    address it saw, while anything before it was sent by the client and can be made up. (Trusting
+    the first entry let a client pick a fresh address for every request: build log 05.)
+    """
+    if behind_proxy:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        last = forwarded.rsplit(",", 1)[-1].strip()
+        if last:
+            return last
+    return request.client.host if request.client else "unknown"
 
 
 class RateLimiter:
@@ -279,7 +297,7 @@ def create_app(
         request_id = uuid.uuid4().hex[:12]
         started = time.perf_counter()
         response.headers["X-Request-ID"] = request_id
-        client = request.client.host if request.client else "unknown"
+        client = client_ip(request, settings.behind_proxy)
 
         if (wait := limiter.check(client)) is not None:
             log_ask(request_id, body.question, started, 429)

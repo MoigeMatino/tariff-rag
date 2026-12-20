@@ -162,6 +162,8 @@ def test_settings_come_from_the_environment(monkeypatch):
     monkeypatch.setenv("TARIFF_RATE_LIMIT_PER_MINUTE", "3")
     monkeypatch.setenv("TARIFF_DAILY_BUDGET_USD", "0.5")
     assert Settings.from_env() == Settings(requests_per_minute=3, daily_budget_usd=0.5)
+    monkeypatch.setenv("TARIFF_BEHIND_PROXY", "1")
+    assert Settings.from_env().behind_proxy is True
 
 
 def test_each_ask_logs_one_json_line_with_numbers_masked(caplog):
@@ -249,3 +251,33 @@ def test_page_never_writes_server_text_as_html():
     script = (WEB_DIR / "app.js").read_text()
     for sink in (".innerHTML", ".outerHTML", ".insertAdjacentHTML", "document.write"):
         assert sink not in script, sink
+
+
+# Behind Render's proxy the rate limit counts the address the proxy appends, not one the client
+# wrote itself (build log 05).
+
+
+def ask_from(client, forwarded=None):
+    headers = {"X-Forwarded-For": forwarded} if forwarded else {}
+    q = {"question": "Annual rental for a large safe deposit locker?"}
+    return client.post("/ask", json=q, headers=headers).status_code
+
+
+def test_behind_a_proxy_the_last_forwarded_address_is_the_client():
+    client, _ = make_client(settings=Settings(requests_per_minute=1, behind_proxy=True))
+    assert ask_from(client, "41.90.1.1") == 200
+    assert ask_from(client, "41.90.1.1") == 429
+    assert ask_from(client, "41.90.2.2") == 200  # another client gets its own allowance
+
+
+def test_a_client_cannot_dodge_the_limit_by_writing_its_own_forwarded_address():
+    client, _ = make_client(settings=Settings(requests_per_minute=1, behind_proxy=True))
+    assert ask_from(client, "41.90.1.1") == 200
+    assert ask_from(client, "9.9.9.9, 41.90.1.1") == 429  # the made-up first entry is ignored
+    assert ask_from(client, "8.8.8.8,41.90.1.1") == 429
+
+
+def test_without_a_proxy_forwarded_headers_are_ignored():
+    client, _ = make_client(settings=Settings(requests_per_minute=1))
+    assert ask_from(client, "41.90.1.1") == 200
+    assert ask_from(client, "41.90.2.2") == 429  # same TestClient address either way
