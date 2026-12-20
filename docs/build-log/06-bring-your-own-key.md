@@ -100,6 +100,15 @@ make check
   having no key, so `make_claude_client()` catches it and the page shows the bring-your-own-key
   steps instead. A test covers it.
 
+**Found on the first deploy.** The Render service went live without its `ANTHROPIC_API_KEY`
+secret, and the live page showed the "Bring your own key" panel, telling visitors to run
+`make setup`, which only the owner can act on. `/health` now also reports `hosted` (the app runs
+behind Render's proxy, `TARIFF_BEHIND_PROXY=1`). When hosted, the panel never shows, and `/ask`
+without a key gives visitors a plain "isn't set up yet, please try again later". The fix stays
+where only the owner sees it: the startup log names the missing secret, and `make smoke` reports
+"Claude key: not set". A test covers the hosted case, and a browser check confirmed it (no panel;
+"Service unavailable" when asking). 168 tests.
+
 ## Learnings
 
 1. **A missing setup step should be a message, not an error.** "Service unavailable" was true but
@@ -107,7 +116,10 @@ make check
 2. **Credentials can fail before the first call.** The SDK resolves profiles when the client is
    created, not when it is used, so "no key" has two shapes: a client with no credential, and a
    client that cannot be created.
-3. **Separate the demo from the developer.** Visitors to the hosted demo and people running the code
+3. **Write the message for the person who can act on it.** "Run `make setup`" helps someone with the
+   code on their machine and confuses a visitor to the hosted site; the same missing key needs two
+   messages.
+4. **Separate the demo from the developer.** Visitors to the hosted demo and people running the code
    need different things; one mode for each keeps both simple.
 
 ## Open items

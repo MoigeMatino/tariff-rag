@@ -215,6 +215,10 @@ function sourceTable(parsed, answerFigures) {
   return box;
 }
 
+// Whether this is the hosted service (from /health). Visitors there can't set up a key, so the
+// bring-your-own-key steps are only for local copies.
+let hosted = false;
+
 // Bring your own key: someone running the project locally has not set up a Claude API key yet.
 function showByok() {
   document.getElementById("byok").hidden = false;
@@ -226,7 +230,8 @@ async function loadEdition() {
     if (!r.ok) throw new Error(String(r.status));
     const health = await r.json();
     edition.textContent = `Tariff guide · edition ${health.edition}`;
-    if (health.claude_key === false) showByok();
+    hosted = health.hosted === true;
+    if (health.claude_key === false && !hosted) showByok();
   } catch {
     // Keep the default text; the edition is a nicety, not needed to ask.
   }
@@ -317,7 +322,7 @@ async function ask(question) {
       showMessage("error", "clock", "Too many questions", `Please wait and try again ${when}.`);
     } else if (r.status === 422) {
       showMessage("error", "edit", "Check your question", `Questions must be 1 to ${MAX_CHARS} characters.`);
-    } else if (r.status === 503 && (await errorCode(r)) === "no_api_key") {
+    } else if (r.status === 503 && !hosted && (await errorCode(r)) === "no_api_key") {
       showByok();
       showMessage("fallback", "key", "Bring your own key first",
         "This copy has no Claude API key yet. Follow the three steps above the question box, " +
