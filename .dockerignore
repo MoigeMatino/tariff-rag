@@ -1,0 +1,15 @@
+# Keep secrets, the bank's PDF and local state out of the build context and the image.
+.env
+.env.*
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+data/raw
+data/index
+reports
+docs
+eval
+tests

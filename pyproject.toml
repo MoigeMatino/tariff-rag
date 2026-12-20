@@ -1,7 +1,7 @@
 [project]
 name = "tariff-rag"
 version = "0.1.0"
-description = "Cited Q&A over Co-op Bank Kenya's published tariff guide, with guardrails, fallback and automated evaluation."
+description = "Cited Q&A over NCBA Bank Kenya's published tariff guide, with guardrails, fallback and automated evaluation."
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=0.40",
