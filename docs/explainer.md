@@ -256,6 +256,25 @@ This poster's text layer is accurate but comes out of order: a block's labels fi
 values. Pairing them by their position on the page rebuilds the rows; 242 of 245 drafted rows
 survived review unchanged.
 
+**How do you stay within budget? What stops people asking too much?**
+Five layers, from cheapest to strongest:
+1. *Each question is cheap.* About 1,600 input tokens and a short reply, so roughly a cent. Only
+   the 8 closest chunks go to Claude, at low effort. The output cap (16,000 tokens, thinking
+   included) bounds the worst single question at about $0.33.
+2. *Nothing is spent on bad input.* Blank questions and questions over 500 characters are rejected
+   before Claude is called. The example questions fill the box rather than asking.
+3. *A per-person rate limit.* 10 questions a minute for each client, counted by the address
+   Render's proxy records, which a client cannot fake.
+4. *A daily cap in the app.* Each call's cost is estimated from its token counts. At $2.00 for the
+   day (UTC, about 200 questions) the service stops calling Claude and says it is unavailable
+   until the next day.
+5. *A hard ceiling at Anthropic.* The deployment has its own API key with a monthly spend limit
+   set in the Anthropic Console. Anthropic enforces it whatever the app does.
+The honest weak spot is layer 4: its counter lives in memory, and the free plan restarts the
+service after 15 idle minutes, which resets it. That is why layer 5 exists. Next steps if
+traffic grew: keep the counter in a small shared store, cache answers to repeated questions, and
+add a bot check such as Cloudflare Turnstile.
+
 **How is the API protected from abuse and runaway costs?**
 Questions are capped at 500 characters; each client gets 10 questions a minute (429 with
 `Retry-After` after that); and the API stops calling Claude once the day's estimated spend reaches
