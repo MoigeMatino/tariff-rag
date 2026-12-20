@@ -281,3 +281,13 @@ def test_without_a_proxy_forwarded_headers_are_ignored():
     client, _ = make_client(settings=Settings(requests_per_minute=1))
     assert ask_from(client, "41.90.1.1") == 200
     assert ask_from(client, "41.90.2.2") == 429  # same TestClient address either way
+
+
+def test_page_says_it_is_independent_of_the_bank():
+    # The page uses NCBA's colours (DECISIONS 014), so it must say near the top, not only in the
+    # footer, that it is not an NCBA service.
+    client, _ = make_client()
+    page = client.get("/").text
+    notice = page.index("not affiliated with NCBA")
+    assert notice < page.index("<main")
+    assert "ncba" not in page.lower().split("<title>")[1].split("</title>")[0]
