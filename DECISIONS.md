@@ -334,3 +334,30 @@ kept, with safeguards that address the same risk:
 
 Rejected: using NCBA's logo or fonts (they are the bank's marks, and would make the page look
 official); keeping the neutral look (the owner's call, and the safeguards above cover the risk).
+
+## 015. Bring your own key for local copies; the hosted demo keeps the owner's key
+
+Date: 2026-12-20. Build log: [06](docs/build-log/06-bring-your-own-key.md).
+
+Someone who clones the project needs their own Claude API key. Before this, they had to know to copy
+`.env.example` and paste a key in, and without one the page said only "service unavailable".
+
+- **Local copies: bring your own key.** `make setup` asks for the key with hidden input, checks it
+  with a free call (listing models), and saves it in `.env` with permissions 600. The key stays on
+  the user's computer and goes only to Anthropic, so storing it there is safe: it is their machine
+  and their file, ignored by git. The app reports `claude_key: true/false` in `/health` (presence
+  only, never the value); without a key, `/ask` returns 503 `no_api_key` before spending anything,
+  and the page shows a "Bring your own key" panel with the three steps.
+- **The hosted demo keeps the owner's key**, under the rate limit and daily budget (011, 013).
+  Readers of a post or a CV link won't have API keys, and asking for one ends the demo for most of
+  them.
+- **Later option, not built: a hosted "bring your own key" mode in which the key never touches the
+  server.** The server would return the retrieved chunks and prompt; the visitor's browser would
+  call Anthropic directly with their key (held in memory for the tab, or remembered on their device
+  only if they choose); the browser would send the reply, without the key, back for the checks. It
+  needs Anthropic's address added to the page's `connect-src`, and leans even harder on the rule
+  that nothing from outside is inserted as HTML, since a script on the page could read the key.
+
+Rejected: sending visitors' keys to our server with each request (it works, but asks a stranger to
+trust us with a secret; the browser-direct design avoids the need); a key field on the hosted page
+by default (friction for the people the demo is for).

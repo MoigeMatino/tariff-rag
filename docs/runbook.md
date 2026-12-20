@@ -72,7 +72,8 @@ make smoke URL=https://tariff-rag-xxxx.onrender.com ARGS=--ask  # also one real 
 ```
 
 Every line should say PASS. The first request may take minutes if the service was asleep; the
-script waits up to 3 minutes for `/health`.
+script waits up to 3 minutes for `/health`. The `INFO  Claude key` line must say `set`; if it says
+`not set`, the `ANTHROPIC_API_KEY` secret is missing in Render (see Rotate the API key).
 
 Then open the URL in a browser and ask one question the guide covers and one it doesn't.
 

@@ -11,7 +11,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tariff_rag.answering import Answerer
-from tariff_rag.api import ROOT, RateLimiter, Settings, SpendGuard, create_app, mask_numbers
+from tariff_rag.api import (
+    ROOT,
+    RateLimiter,
+    Settings,
+    SpendGuard,
+    create_app,
+    has_claude_credentials,
+    make_claude_client,
+    mask_numbers,
+)
 from tariff_rag.chunking import chunk_transcript
 from tariff_rag.retrieval import BM25Retriever
 from tariff_rag.transcript import load_transcript
@@ -62,6 +71,7 @@ def test_health_reports_what_is_loaded_without_calling_claude():
         "chunks": len(CHUNKS),
         "model": "claude-opus-5-5",
         "retriever": "bm25",
+        "claude_key": True,
     }
     assert claude.calls == 0
 
@@ -319,3 +329,61 @@ def test_how_it_works_links_go_somewhere_real():
     assert 'id="question"' in page
     assert f'href="{source["download_url"]}"' in page
     assert "docs/explainer.md" in page
+
+
+# Bring your own key: a local copy run before `make setup` has no Claude credential.
+
+
+def test_without_a_key_health_says_so_and_ask_explains_how_to_fix_it(caplog):
+    client, claude = make_client(claude_key=False)
+    assert client.get("/health").json()["claude_key"] is False
+    with caplog.at_level(logging.INFO, logger="tariff_rag.api"):
+        r = client.post("/ask", json={"question": "How much is a large locker?"})
+    assert r.status_code == 503
+    assert r.json()["code"] == "no_api_key"
+    assert "make setup" in r.json()["detail"]
+    assert claude.calls == 0  # nothing is sent, nothing is spent
+    assert "no api key" in caplog.text
+
+
+def test_blank_questions_are_still_rejected_first_without_a_key():
+    client, _ = make_client(claude_key=False)
+    assert client.post("/ask", json={"question": "  "}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("attributes", "expected"),
+    [
+        ({"api_key": "sk-ant-x", "auth_token": None, "credentials": None}, True),
+        ({"api_key": None, "auth_token": "token", "credentials": None}, True),
+        ({"api_key": None, "auth_token": None, "credentials": object()}, True),  # ant auth login
+        ({"api_key": None, "auth_token": None, "credentials": None}, False),
+    ],
+)
+def test_credential_detection_looks_only_at_presence(attributes, expected):
+    assert has_claude_credentials(SimpleNamespace(**attributes)) is expected
+
+
+def test_a_real_client_with_and_without_a_key_is_detected(monkeypatch):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    assert make_claude_client(lambda **kw: anthropic.Anthropic(api_key="sk-ant-test"))[1] is True
+    no_key = SimpleNamespace(api_key=None, auth_token=None, credentials=None)
+    assert make_claude_client(lambda **kw: no_key) == (no_key, False)
+
+
+def test_an_unloadable_ant_profile_means_no_key_not_a_crash(monkeypatch, tmp_path):
+    # Pointing the SDK at a config folder with no profile makes the client raise on creation.
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))
+    client, has_key = make_claude_client()
+    assert has_key is False
+    assert isinstance(client, anthropic.Anthropic)
+
+
+def test_page_has_the_bring_your_own_key_panel_hidden_by_default():
+    client, _ = make_client()
+    page = client.get("/").text
+    assert '<aside id="byok" class="byok" aria-labelledby="byok-title" hidden>' in page
+    assert "make setup" in page

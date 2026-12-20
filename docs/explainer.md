@@ -138,6 +138,7 @@ Each links to its record in [DECISIONS.md](../DECISIONS.md).
 | **Plain errors, in-memory limits, masked logs** (011) | Callers can't fix server errors and shouldn't see internals; one instance needs no shared store | Limits reset on restart and don't work across several instances |
 | **Plain-file front end on the same server** (012) | No build step, no CORS, one deploy | No component framework if the page grows a lot |
 | **NCBA's colours, independence stated up front** (014) | A polished page that feels connected to the guide it answers from | Risk of looking official, handled with no logo, a notice at the top and a test that keeps it there |
+| **Bring your own key locally; owner's key for the hosted demo** (015) | Anyone can run it with their own key in one step; demo visitors need nothing | The hosted demo's cost is the owner's, bounded by the rate limit and daily cap |
 | **One container on Render, index precomputed** (013) | Fits 512 MB; nothing downloads at startup; deploys only after CI passes | Free plan sleeps and starts slowly (minutes at 0.1 CPU); the image is large |
 
 ## 5. What is not proven yet
@@ -281,13 +282,20 @@ The bank's guide uses Averta, a paid typeface. Figtree is an open-licence font w
 geometric look, served by the site as one 20 KB file, so every device shows the same font and the
 page loads nothing from another website (which also keeps the security policy strict).
 
+**How do people run it with their own key?**
+`make setup` asks for the key with hidden input, checks it with a free call, and saves it in
+`.env`, readable only by them. The key stays on their computer and goes only to Anthropic. Until a
+key is set, the page shows a "Bring your own key" panel with the steps instead of an error. The
+hosted demo uses the owner's key behind a rate limit and a daily budget, because most visitors
+don't have a key.
+
 **How is the front end secured?**
 Text from the server is inserted as text, never as HTML, so a reply cannot inject a script; a test
 fails if the code ever uses `innerHTML`. A Content-Security-Policy header allows only the page's own
 script and styles.
 
 **How do you test without spending money?**
-A fake Claude client returns canned replies, so all 124 tests run offline in about two seconds.
+A fake Claude client returns canned replies, so all 167 tests run offline in about two seconds.
 Paid runs (`make ask`, `make eval-answers`) are separate commands with a dry run that prints the
 cost first.
 

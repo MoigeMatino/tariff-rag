@@ -38,6 +38,7 @@ const ICONS = {
   clock: ["M12 7v5l3 2", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"],
   edit: ["M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16z"],
   doc: ["M6 3h9l4 4v14H6z", "M9 11h7M9 15h7"],
+  key: ["M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "m10.8 12.2 8.7-8.7", "M16 7l3 3", "M14 9l2 2"],
   chevron: ["m6 9 6 6 6-6"],
 };
 
@@ -214,12 +215,18 @@ function sourceTable(parsed, answerFigures) {
   return box;
 }
 
+// Bring your own key: someone running the project locally has not set up a Claude API key yet.
+function showByok() {
+  document.getElementById("byok").hidden = false;
+}
+
 async function loadEdition() {
   try {
     const r = await fetch("/health");
     if (!r.ok) throw new Error(String(r.status));
     const health = await r.json();
     edition.textContent = `Tariff guide · edition ${health.edition}`;
+    if (health.claude_key === false) showByok();
   } catch {
     // Keep the default text; the edition is a nicety, not needed to ask.
   }
@@ -283,6 +290,15 @@ function showAnswer(reply) {
   result.replaceChildren(card);
 }
 
+// The error code in a JSON error body, or null when there is none.
+async function errorCode(response) {
+  try {
+    return (await response.json()).code || null;
+  } catch {
+    return null;
+  }
+}
+
 async function ask(question) {
   setBusy(true);
   showPending();
@@ -301,6 +317,11 @@ async function ask(question) {
       showMessage("error", "clock", "Too many questions", `Please wait and try again ${when}.`);
     } else if (r.status === 422) {
       showMessage("error", "edit", "Check your question", `Questions must be 1 to ${MAX_CHARS} characters.`);
+    } else if (r.status === 503 && (await errorCode(r)) === "no_api_key") {
+      showByok();
+      showMessage("fallback", "key", "Bring your own key first",
+        "This copy has no Claude API key yet. Follow the three steps above the question box, " +
+        "then ask again.");
     } else {
       showMessage("error", "alert", "Service unavailable", UNAVAILABLE);
     }

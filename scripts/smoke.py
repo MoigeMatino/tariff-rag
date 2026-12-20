@@ -89,7 +89,12 @@ def main() -> int:
     status, _, _, secs = request(args.url, "/ask", {"question": " "})
     check("blank question rejected", status == 422, f"{status} in {secs:.1f}s, no Claude call")
 
+    # Presence only: /health never returns the key itself. CI runs the image without a key, so
+    # a missing key is reported, and fails only when a real question is asked.
+    has_key = health.get("claude_key")
+    print(f"INFO  Claude key: {'set' if has_key else 'not set (bring your own key: make setup)'}")
     if args.ask:
+        check("claude key set", bool(has_key), "needed to ask a real question")
         status, _, text, secs = request(args.url, "/ask", {"question": QUESTION})
         body = json.loads(text)
         answered = status == 200 and not body.get("fallback")

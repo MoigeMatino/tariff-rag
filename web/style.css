@@ -468,6 +468,53 @@ textarea::placeholder { color: #9a908e; }
 }
 .skeleton-line.short { width: 55%; }
 
+/* ---------- Bring your own key ----------
+   Shown only when the server has no Claude API key (a local copy before `make setup`). */
+
+.byok {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.4rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--sky-tint);
+  border: 1px solid var(--card-bar);
+  border-left: 4px solid var(--sky);
+  border-radius: 10px;
+}
+.byok[hidden] { display: none; }
+.byok-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 0.15rem;
+  fill: none;
+  stroke: var(--sky-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.byok-title { font-size: 1.1rem; font-weight: 700; margin: 0 0 0.25rem; color: var(--charcoal); }
+.byok-lede, .byok-note { margin: 0; color: var(--text); }
+.byok-steps { margin: 0.6rem 0; padding-left: 1.3rem; color: var(--charcoal); }
+.byok-steps li { margin: 0.25rem 0; }
+.byok-note { font-size: 0.92rem; color: var(--muted); }
+.byok a { color: var(--sky-deep); font-weight: 600; }
+@media (max-width: 34rem) {
+  .byok { padding: 1rem; }
+  .byok-icon { display: none; }  /* the text needs the width more than the icon does */
+  .byok-steps { padding-left: 1.1rem; }
+}
+.byok code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.4em;
+  background: #fff;
+  border: 1px solid var(--card-bar);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
 /* ---------- How it works ----------
    Centred cards: a line icon, a large title, centred text, a link with a chevron, and a light
    blue bar along the bottom edge. */

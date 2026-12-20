@@ -18,7 +18,7 @@ an automated evaluation.
 <sub>Screenshots from a test run with a stand-in for Claude; the figures and the table are the
 guide's. This is an independent project, not affiliated with NCBA.</sub>
 
-> **Status:** built and tested (139 tests; CI builds and smoke-tests the Docker image). Not live
+> **Status:** built and tested (167 tests; CI builds and smoke-tests the Docker image). Not live
 > yet, and the answer eval has not been run against Claude yet. See
 > [Status and roadmap](#status-and-roadmap).
 
@@ -208,9 +208,15 @@ answer appears in a cited chunk or the question. Details:
 ```bash
 make install            # Python environment, with uv
 make check              # lint and tests; no API key needed
-ant auth login          # or put ANTHROPIC_API_KEY in .env (cp .env.example .env)
+make setup              # bring your own key: paste a Claude API key (hidden), checked, saved in .env
 make serve              # the web page at http://localhost:8000/, API docs at /docs
 ```
+
+**Bring your own key.** Answering a question is a paid call to Claude, so a local copy uses your
+own API key (create one in the [Claude Console](https://console.anthropic.com/settings/keys), with
+a monthly spend limit). `make setup` saves it in `.env`, readable only by you and ignored by git;
+it goes only to Anthropic. Signing in with `ant auth login` works too. Until a key is set, the page
+shows these steps instead of an error.
 
 Or run the same image that is deployed:
 
@@ -372,7 +378,7 @@ port 8000; interactive docs are at `/docs`.
 |---|---|
 | `POST /ask` | `{"question": "..."}` in; `request_id`, `answer`, `fallback`, `fallback_kind` (`not_covered`, `declined` or `unverified`) and `citations` (chunk id, section id, label) out |
 | `GET /chunks/{id}` | the chunk's text, section, page, region on the poster and citation label; 404 if unknown |
-| `GET /health` | edition, chunk count, model and retriever; never calls Claude |
+| `GET /health` | edition, chunk count, model, retriever, and whether a Claude key is set (never the key); never calls Claude |
 
 ```bash
 curl -s localhost:8000/ask -H 'content-type: application/json' \
@@ -384,7 +390,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
 | 200 | an answer, or the fallback |
 | 422 | a blank question, or one over 500 characters |
 | 429 | the client passed the rate limit; `Retry-After` says when to retry |
-| 503 | the daily budget is spent, or Claude cannot be reached (bad or missing credentials, Claude's rate limit, network or server errors) |
+| 503 | no Claude key is set up (`code: "no_api_key"`), the daily budget is spent, or Claude cannot be reached (bad credentials, Claude's rate limit, network or server errors) |
 
 Error bodies never carry internal detail. Settings come from the environment:
 `TARIFF_RATE_LIMIT_PER_MINUTE` (default 10 per client) and `TARIFF_DAILY_BUDGET_USD` (default 2.00,
@@ -405,6 +411,7 @@ served by the API at `/`. No framework, no build step.
 - Its own message for each fallback kind (not covered, declined, could not be checked) and for
   rate limits, an unavailable service and invalid questions.
 - A note, when an answer is slow, that an idle free server takes a few minutes to wake.
+- On a local copy with no API key yet, a "Bring your own key" panel with the three steps.
 
 **How it is built**
 
@@ -505,7 +512,7 @@ with a one-page guide it would always be 100%.
 | Retrieval | 55 chunks, each under 512 model tokens; BM25 and vector retrieval behind one interface; `make eval-retrieval`, including a check that a score threshold cannot catch fallback questions |
 | Answers | Claude Opus 5.5 with structured replies, citation and amount checks, recorded fallback reasons; `make ask`, `make eval-answers` |
 | Service | the API with input limits, rate limit, daily cap and masked logs; the web page; a Docker image within 512 MB; a Render blueprint; `make smoke`; a runbook |
-| Quality | 139 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
+| Quality | 167 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
 
 **Not done yet** (milestones in the [build log](docs/build-log/README.md))
 
@@ -518,6 +525,7 @@ with a one-page guide it would always be 100%.
 
 ```bash
 make install            # set up the environment with uv
+make setup              # bring your own key; ARGS=--check checks the saved key
 make check              # lint and tests
 make verify-source      # PDF in data/raw matches the pinned edition
 make inspect            # text-layer report and poster tiles
