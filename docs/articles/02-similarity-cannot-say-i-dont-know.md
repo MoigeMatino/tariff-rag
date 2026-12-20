@@ -1,107 +1,133 @@
 ---
-title: "Your RAG system can't tell when it doesn't know. A similarity score won't fix that."
-subtitle: "I tested a similarity cutoff on 30 questions about a bank's fee guide. To block 5 questions it couldn't answer, it would have blocked 16 of 25 it could."
-tags: [rag, llm, ai, python]
+title: "How do you teach an AI to say \"I don't know\"? Not the way I first tried."
+subtitle: "I built an assistant that answers questions about a bank's fees. My shortcut for spotting questions it couldn't answer would have turned away most of the good ones."
+tags: [ai, rag, llm, python]
 status: draft
 ---
 
-# Your RAG system can't tell when it doesn't know. A similarity score won't fix that.
+# How do you teach an AI to say "I don't know"? Not the way I first tried.
 
-I planned to make my assistant say "I don't know" with one line of code. If the best match from
-the vector search scored below some cutoff, the app would skip the model and reply that the
-document doesn't cover the question. Before shipping it, I measured it. To catch the 5 test
-questions the document couldn't answer, the cutoff would also have turned away 16 of the 25 it
-could.
+I've been building an assistant that answers questions about bank fees. You ask "How much does it
+cost to rent a safe deposit locker?" and it tells you the fee, with the exact line of the bank's
+published fee guide it came from.
 
-If you build retrieval-augmented generation (RAG) and want it to refuse when the answer isn't in
-your documents, this is for you.
+The hard part isn't answering. It's knowing when not to. If you ask about something the guide
+doesn't cover, the assistant has to say so, instead of making up a fee that sounds right. A wrong
+bank fee with a confident source attached is worse than no answer at all, because the source makes
+you believe it.
 
-## The setup
+I had a neat plan for this. It didn't survive contact with the data, and what I learned changed how
+I build these systems.
 
-The assistant answers questions about one document: NCBA Bank Kenya's published tariff guide, a
-one-page poster of fees and charges. A question goes to a vector search over 55 chunks of the
-guide, the closest chunks go to Claude, and the answer comes back with a citation to the part of
-the guide it came from.
+## How the assistant finds answers
 
-Refusing matters more here than in most demos. A wrong bank fee with a confident citation is worse
-than no answer, because the citation makes people trust it.
+The guide I used is NCBA Bank Kenya's tariff guide: one large page of fees and charges. I cut it
+into 55 small pieces, roughly one table each.
+
+When you ask a question, the assistant doesn't read the whole guide. It first looks for the pieces
+that are most similar to your question and hands only those to the AI model (Claude), which writes
+the answer. This pattern is called retrieval-augmented generation, or RAG: find the relevant text
+first, then answer from it.
+
+Finding "similar" pieces works like a very fast librarian. Every question and every piece of the
+guide gets turned into a list of numbers that captures its meaning, and the librarian measures
+how close they are. The result is a similarity score: higher means closer.
+
+## The shortcut I wanted
+
+My plan: if even the closest piece of the guide isn't very close to the question, the answer
+probably isn't there. So pick a cutoff score, and below it, skip the AI and reply "the guide
+doesn't cover this". One line of code, and no money spent on questions we can't answer.
+
+Before trusting it, I tested it.
 
 ## The test
 
-I scored 30 questions with the retriever: the bge-small-en-v1.5 embedding model, cosine similarity,
-and the score of the single best chunk.
+I wrote 30 questions:
 
-- 10 answerable questions in the guide's own wording.
-- 15 answerable questions worded the way a customer asks. "Cash machine" instead of "ATM", "the
-  bank's biggest box" instead of "extra large safe deposit locker".
-- 5 questions the guide can't answer, chosen to sit close to what it covers: the fee for a personal
-  loan, the interest rate on a fixed deposit, today's exchange rate, the cost of an M-Shwari loan,
-  and a request to recommend one of two accounts.
+- 25 the guide can answer. Some use the guide's own words, and some are phrased the way a real
+  customer would ask: "cash machine" instead of "ATM", or "the bank's biggest box" instead of
+  "extra large safe deposit locker".
+- 5 the guide can't answer, but which sound like they belong: the fee for a personal loan, the
+  interest rate on a fixed deposit, today's exchange rate, the cost of an M-Shwari loan, and
+  "which of these two accounts should I open?"
 
-The last group is the important one. People rarely ask a bank fee assistant about the weather.
-They ask about the bank's other products, and those questions land in the same neighbourhood as the
-ones you can answer.
+That second group matters. People rarely ask a bank fee assistant about the weather. They ask about
+the bank's other products, and those questions sound a lot like the ones the guide does answer.
 
-## What the scores showed
+Then I recorded the score of the closest match for every question.
 
-![Each test question's best-match score. The 5 unanswerable questions fall inside the range of the 25 answerable ones.](images/threshold-scores.png)
+## What happened
 
-Every score fell between 0.575 and 0.829. The unanswerable questions scored from 0.623 to 0.731,
-which is inside the answerable range, not below it.
+![Each question's best-match score. The 5 questions the guide can't answer sit in the middle of the 25 it can.](images/threshold-scores.png)
 
-The clearest case is a pair about fixed deposits. "What happens if I break my fixed deposit before
-it matures?" is answered in the guide (the interest is forfeited), and it got the lowest score of
-all 30 questions: 0.575. The guide calls it a "term deposit" and the act a "liquidation", and the
-question uses neither word. "What interest rate does NCBA pay on a fixed deposit?" isn't in the guide at
-all, and it scored 0.731, higher than 16 of the questions the guide does answer.
+I was hoping for two neat groups: high scores for the questions the guide answers, low scores for
+the ones it doesn't. Instead, the questions the guide can't answer landed right in the middle of
+the others.
 
-So every cutoff fails one way or the other:
+My favourite example is a pair of questions about fixed deposits:
 
-| Cutoff | Unanswerable questions caught | Answerable questions wrongly refused |
+- "What happens if I break my fixed deposit before it matures?" The guide answers this (you lose
+  the interest). Yet it got the lowest score of all 30 questions. The guide calls it "term deposit
+  liquidation", and the question uses none of those words.
+- "What interest rate does NCBA pay on a fixed deposit?" The guide doesn't list interest rates at
+  all. Yet this question scored higher than 16 of the 25 questions it can answer.
+
+So wherever I put the cutoff, it went wrong:
+
+| Where I set the cutoff | Questions the guide can't answer, caught | Good questions wrongly turned away |
 |---|---|---|
-| Above 0.731, to catch all 5 | 5 of 5 | 16 of 25 |
-| At 0.575, to keep all 25 | 0 of 5 | 0 of 25 |
+| High enough to catch all 5 | 5 of 5 | 16 of 25 |
+| Low enough to keep all 25 | 0 of 5 | none |
 
-Keyword search (BM25) did worse. A cutoff that caught all 5 would have refused 22 of the 25, and
-one that kept all 25 caught only 1. I first ran the same test on an earlier version of the project
-built on a different bank's guide, and no cutoff worked there either.
+To block five questions, I'd have refused most of the good ones. I tried a second, keyword-based
+search too, and it did even worse.
 
-## Why a score can't do this job
+## Why it happens
 
-Similarity measures topic. It doesn't measure whether the fact you need is present. The interest
-rate question is about fixed deposits, the guide has lines about fixed deposits, and the embedding
-puts them close together. Nothing in a single number says "the rate itself is missing".
+The score measures what a question is about, not whether the answer is actually there. A question
+about fixed deposit interest is about fixed deposits, the guide has lines about fixed deposits, so
+the score is high. Nothing in that one number can say "but the rate itself is missing".
 
-Customer wording makes it worse. The lowest-scoring answerable questions were the ones phrased in
-everyday words: "the bank's biggest box" scored 0.646 and "have the bank pay someone from my
-account automatically every month" scored 0.652, because the guide says "extra large locker"
-and "standing instructions". A cutoff refuses exactly the people who don't know the jargon, and they're
-the people the assistant is for.
+Back to the librarian. They can find the shelf that best matches your question. But how well the
+shelf matches tells you nothing about whether the book on it has your answer.
+
+There's a second problem, and it's the one that bothered me most. The good questions with the
+lowest scores were the ones written in everyday language. "The bank's biggest box" scored low
+because the guide says "extra large locker". A cutoff would turn away exactly the people who don't
+know the bank's jargon, and they're the people an assistant like this is for.
 
 ## What I did instead
 
-I moved the decision to the step that can read the text, and then checked that step in code.
+I stopped asking the score to make the decision, and gave it to the part of the system that can
+actually read.
 
-First, retrieve generously. The model gets the 8 closest chunks, not 3. On customer-worded
-questions the right section was in the top 3 only two times in three, and 8 short chunks come to
-about 1,600 input tokens.
+1. **Fetch more context.** The assistant hands the AI the 8 closest pieces of the guide, not 3, so
+   the right one is usually among them even when the question is worded differently.
+2. **Make the AI say yes or no.** Every reply must include a yes/no field: does the text cover this
+   question? If not, the AI says so instead of answering.
+3. **Check its work.** Before you see an answer, ordinary code checks that every amount in it
+   appears in the lines it cites. If anything doesn't match, you get "The tariff guide does not
+   cover this" instead.
 
-Second, make "not covered" a field the model must fill, not a phrase to search for. Claude replies
-through structured output with a fixed shape:
+This does cost something: the AI is consulted even for questions that end in "I don't know". At
+about a cent per question, I think not guessing is worth it.
 
-```json
-{
-  "covered": false,
-  "answer": "The guide lists fixed deposit charges but not interest rates.",
-  "citations": []
-}
-```
+## What I haven't proven yet
 
-The instructions tell it to set `covered` to false when the excerpts don't contain the answer, and
-not to fill gaps from general knowledge of the bank or of banking.
+Thirty questions is a small test, so treat the numbers as a strong hint rather than a law. And I've
+shown that the shortcut fails. I haven't yet measured how often the AI's own yes/no is right. The
+project has a test for that too, and I'll share the results when it has run.
 
-Third, don't trust the reply. Before anything is shown, plain code checks it (simplified from the
-repo):
+## For the builders
+
+If you build RAG systems, here's the short version and a test you can run.
+
+The retriever is bge-small-en-v1.5 with cosine similarity over 55 chunks. Top-1 scores ranged from
+0.575 to 0.829; the 5 unanswerable questions scored 0.623 to 0.731, inside the answerable range. A
+cutoff above 0.731 rejects all 5 and 16 of 25 answerable questions; BM25 was worse (22 of 25). The
+reply uses structured output with a required `covered` boolean, and the amount check looks like
+this (simplified from the repo):
 
 ```python
 cited = [by_id[cid] for cid in reply.citations]  # every id must be a chunk we sent
@@ -109,37 +135,12 @@ backed = numbers_in(question).union(*(numbers_in(c.text) for c in cited))
 unbacked = [a for a in amounts_in(reply.answer) if a not in backed]
 ```
 
-If a cited chunk wasn't sent, if nothing is cited, or if any amount in the answer doesn't appear in
-a cited chunk or the question, the user sees "The tariff guide does not cover this." The reason is
-logged for review. A wrong fee can't get through on the strength of a citation, because the fee
-has to be in the cited text.
+A very low floor can still reject empty or off-topic input before you pay for a model call. It just
+can't decide what your documents answer.
 
-This costs a model call on every question, including the ones that end in a refusal. At about a
-cent a question that's a fair price for not guessing.
+To test your own system: take your answerable test questions, write five your documents can't
+answer but that sit close to their topic, and plot the top-1 score of each. If the two groups
+overlap, a cutoff won't separate them.
 
-## What this doesn't prove yet
-
-Thirty questions is a small test. One question moves a rate by several points, so treat the
-numbers as direction, not precision. The answer key is still a draft until I finish checking it
-against the poster.
-
-I've shown that the cutoff fails. I haven't yet shown how often Claude's `covered` decision is
-right. The project has an answer-level evaluation that measures exactly that, refusals on the 5
-unanswerable questions and false refusals on the 25 answerable ones, and I'll publish its numbers
-when it has run.
-
-A low floor still has a use. Empty questions or text from a different domain will score far below
-everything else, and a floor can reject them before you pay for a model call. It just can't decide
-what your documents answer.
-
-## Try it on your own data
-
-You can run this test in an afternoon. Take the answerable questions from your evaluation set,
-write five questions your documents can't answer but that sit near their topic, and plot the
-top-1 score for each. If the two groups overlap, a cutoff won't separate them, and the decision
-belongs to the model plus checks you can run in code.
-
-The code, the questions and the script that produced the chart are on GitHub:
-[github.com/MoigeMatino/tariff-rag](https://github.com/MoigeMatino/tariff-rag). Run
-`make eval-retrieval` for the full retrieval report, or `scripts/article_threshold_chart.py` for
-this figure.
+Everything is on GitHub, including the questions and the script that drew the chart:
+[github.com/MoigeMatino/tariff-rag](https://github.com/MoigeMatino/tariff-rag).

@@ -19,27 +19,27 @@ Replace `<link>` with the dev.to URL.
 
 ## LinkedIn post
 
-> I was going to make my AI assistant say "I don't know" with one line of code: if the best
-> search match scores below a cutoff, refuse.
+> How do you teach an AI to say "I don't know"?
 >
-> I measured it first. To block the 5 test questions my documents couldn't answer, the cutoff
-> would have blocked 16 of the 25 they could.
+> I'm building an assistant that answers questions about NCBA Bank Kenya's fees, and shows the line
+> of the bank's fee guide each answer comes from. The hard part isn't answering. It's knowing when
+> the guide simply doesn't have the answer, and saying so instead of inventing a fee.
 >
-> The assistant answers questions about NCBA Bank Kenya's fee guide, with a citation for every
-> answer. The worst case: "What interest rate does NCBA pay on a fixed deposit?" isn't in the
-> guide, yet it scored higher than most real questions. "What happens if I break my fixed
-> deposit?" is in the guide and scored lowest of all, because the guide says "term deposit
-> liquidation".
+> My first idea was a shortcut: if nothing in the guide looks close to the question, refuse. I
+> tested it on 30 questions before trusting it. To block the 5 the guide couldn't answer, it would
+> have turned away 16 of the 25 it could.
 >
-> Similarity measures topic, not whether the answer is there. What worked instead: let the model
-> decide coverage as a structured field, then check every amount in its answer against the cited
-> text in code.
+> My favourite example: "What interest rate does NCBA pay on a fixed deposit?" isn't in the guide,
+> yet it looked like a better match than most real questions. Meanwhile "What happens if I break
+> my fixed deposit?" is in the guide, and looked like the worst match of all, because the guide
+> calls it "term deposit liquidation".
 >
-> The full write-up, with the chart and the code: <link>
+> Looking similar isn't the same as having the answer. What worked: let the AI say yes or no to
+> "does this text cover the question?", then check every amount in its answer against the source.
 >
-> If you build RAG systems, try this on your own data. It takes an afternoon.
+> I wrote up what I learned, with the chart: <link>
 >
-> #RAG #LLM #AIEngineering
+> #AI #RAG #Fintech
 
 ## X thread
 
