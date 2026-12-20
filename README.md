@@ -279,8 +279,16 @@ build step.
 - Text from the server goes into the page as text, never as HTML, and a Content-Security-Policy
   header lets the page run only its own script (a test checks the first; `/docs` is exempt from
   the second because it loads Swagger UI from a CDN).
-- The footer says answers come only from the published guide, to confirm fees with NCBA, and that
-  the project is independent of NCBA. The page uses neutral colours, not the bank's branding.
+- The page uses the colours of NCBA's published guide (sky blue, charcoal, warm grey; every text
+  colour passes WCAG AA contrast) but no NCBA logo, and says at the top and in the footer that it
+  is an independent project, not affiliated with NCBA (DECISIONS 014).
+- Amounts in an answer are highlighted; a source opens as a table with the rows holding the
+  answer's figures marked. A slow answer shows a note that an idle free server takes minutes to
+  wake.
+
+![The web page with an answer and its source table](docs/images/web-answer.png)
+
+(Screenshot from a test run with a stand-in for Claude; the figures and table are the guide's.)
 
 ## Deployment
 

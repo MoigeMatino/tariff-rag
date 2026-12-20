@@ -145,6 +145,64 @@ and visible focus rings, but it has not been tried with a screen reader.
   deploys the page. `WEB_DIR` is found relative to the source tree; the Docker image must keep
   `web/` beside `src/`.
 
+## Revision: a modern look in NCBA's colours
+
+2026-12-20, branch `ui-ncba-refresh`, after the owner asked for a polished, modern page in NCBA's
+branding colours.
+
+**In plain words.** The page was redesigned to look like a finished product: a dark header in the
+bank's colours with a clear headline, a large question box, and answers in cards. Amounts in an
+answer are highlighted, and opening a source now shows the guide's lines as a table with the rows
+that hold the answer's figures marked, so a reader can see the check at a glance. While a question
+is being answered the page shows a loading card, and if it takes long it explains that the free
+server may be waking up. The page still says at the top that it is an independent project.
+
+**What changed:**
+
+- **Palette from the guide itself.** Measured from the PDF: sky blue `#39b3e2`, charcoal
+  `#382f2d`, warm grey `#625856`, plus a deeper blue `#0b6f99` for links. Contrast measured for every
+  text pairing; all pass WCAG AA (white on the brand blue fails at 2.4:1, so buttons use charcoal
+  text, 5.4:1).
+- **Layout:** a charcoal hero with the headline and edition; the question card overlapping it,
+  with a search-style field that grows as you type; popular questions as chips; a "How it works"
+  row; a two-column footer. Inline SVG icons, no icon font, no web font (the page policy allows
+  only the site's own files).
+- **Answers:** amounts bold and underlined in the brand blue; a "Checked against the guide" badge
+  (true for every answer the API returns, since unchecked answers become fallbacks).
+- **Sources as tables:** chunk text (`column: value` rows) is parsed into a table; rows whose cells
+  hold a figure from the answer are tinted with a blue bar and the figure is bold. Wide account
+  grids scroll sideways with a hint. Text that doesn't parse falls back to the raw lines.
+- **Waiting:** a skeleton card; after 8 seconds "Still checking the guide…", after 20 seconds a note
+  that an idle free service takes a few minutes to wake (build log 05).
+- **Fallbacks and errors** as cards with an icon: amber for "not covered", red for errors.
+- **Independence:** "Independent project · not affiliated with NCBA" in the header and the
+  footer; no NCBA logo; a new test checks the notice sits above the main content and that the
+  page title does not name NCBA (DECISIONS 014).
+
+**How it was checked.** Headless Chrome against the app with a fake Claude client, at 1280 px and
+390 px: home, answer with source table, wide account grid, phone, not covered, slow answer (the
+waking-up note), blank question. No console errors or policy violations. The screenshots found
+four things, all fixed: a headline that left one word on its own line, a legend swatch that read as
+a bracket, the textarea's resize handle looking out of place, and amounts wrapping on phones. A
+fifth finding was in the scratch fake, not the page: it chose its canned reply by searching the
+whole prompt, including retrieved chunks, so a "personal loan" question got an account answer.
+
+`make check`: 134 passed (133 before, plus the independence test).
+
+![The redesigned page with an answer and its source table](../images/web-answer.png)
+
+The screenshot comes from the scratch app with a fake Claude client; the answer's figures and the
+table are the guide's.
+
+**Learnings.**
+
+1. **Take brand colours from the source, then measure contrast.** The brand blue is a fill colour;
+   as text on white it fails accessibility. One script settled which pairings are usable.
+2. **Show the evidence, don't just claim it.** Highlighting the matching rows turns "checked
+   against the guide" from a badge into something a reader can see.
+3. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
+   the wrong answer for one question; key fakes on exactly what the real system keys on.
+
 ## Questions you could be asked
 
 Short answers; the [explainer](../explainer.md) has more.
@@ -168,3 +226,14 @@ Each question is a paid Claude call. An example fills the box, so nothing is spe
 **How did you test the page without JavaScript tests?**
 
 By driving headless Chrome through every state (answer, source, not covered, unverified, rate limit, blank question, service down, phone width) against the real server and a copy using the fake Claude client. It found a spacing bug and a missing favicon that every test had passed.
+
+**Why use the bank's colours on an independent project?**
+
+The owner wanted the page to feel like part of the bank's world, since it answers questions about
+the bank's guide. The risk is people mistaking it for an official NCBA service, so the page uses no
+logo, says it is independent at the top, and a test keeps that notice in place.
+
+**How does a reader see that an answer was checked?**
+
+The answer's amounts are highlighted, and opening a source shows the guide's lines as a table with
+the rows holding those amounts marked. The badge says "checked"; the table shows it.

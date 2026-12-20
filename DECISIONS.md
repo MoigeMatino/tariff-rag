@@ -299,10 +299,33 @@ vectors, deployed to a Render web service described in `render.yaml`. Render dep
   (the Anthropic SDK import alone takes 97 seconds there) and about 6 seconds of embedding per
   question. At Starter's 0.5 CPU: about 30 seconds and 0.3 seconds. The free plan costs nothing but
   makes the first visitor after 15 idle minutes wait several minutes; Starter ($7 a month) stays
-  awake. The plan is one line in `render.yaml`.
+  awake. The plan is one line in `render.yaml`. The owner chose the free plan (2026-12-20); the
+  web page tells a waiting visitor that the service may be waking up.
 
 Rejected: a separate static host for the page (two deploys, and CORS); building the index at
 startup in the deployed service (does not fit in 512 MB); a hosted vector database (55 vectors fit
 in 84 KB); uvicorn's proxy headers (spoofable, measured). Not done yet: dropping the PDF
 libraries from the image (they are needed only to build the transcript and make up part of its
 934 MB).
+
+## 014. The web page uses the colours of NCBA's tariff guide, with independence stated up front
+
+Date: 2026-12-20. Build log: [04, revision](docs/build-log/04-front-end.md#revision-a-modern-look-in-ncbas-colours).
+Supersedes the "neutral look" point of 012.
+
+The owner asked for a modern, polished page in NCBA's branding colours. Decision 012 had chosen
+neutral colours so nobody would take the page for an official NCBA service. The owner's choice is
+kept, with safeguards that address the same risk:
+
+- **Colours from the source itself.** The palette is measured from the tariff guide PDF (fills
+  and text colours by area): sky blue `#39b3e2`, charcoal `#382f2d`, warm grey `#625856`. A deeper
+  blue `#0b6f99` was added for links, because the brand blue is too light for text on white. Every
+  text colour passes WCAG AA contrast (white on the brand blue does not, 2.4:1, so buttons use
+  charcoal text on it, 5.4:1).
+- **No logo, no wordmark.** The page uses its own mark and name ("Tariff guide assistant"); NCBA's
+  name appears only to say whose guide is used and that the project is independent.
+- **Independence stated at the top**, in the header, as well as in the footer. A test fails if the
+  notice moves below the main content or if the page title names NCBA.
+
+Rejected: using NCBA's logo or fonts (they are the bank's marks, and would make the page look
+official); keeping the neutral look (the owner's call, and the safeguards above cover the risk).

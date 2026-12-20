@@ -137,6 +137,7 @@ Each links to its record in [DECISIONS.md](../DECISIONS.md).
 | **One branch and pull request per milestone** (010) | CI and review happen before a change lands | Slower than pushing straight to `main` |
 | **Plain errors, in-memory limits, masked logs** (011) | Callers can't fix server errors and shouldn't see internals; one instance needs no shared store | Limits reset on restart and don't work across several instances |
 | **Plain-file front end on the same server** (012) | No build step, no CORS, one deploy | No component framework if the page grows a lot |
+| **NCBA's colours, independence stated up front** (014) | A polished page that feels connected to the guide it answers from | Risk of looking official, handled with no logo, a notice at the top and a test that keeps it there |
 | **One container on Render, index precomputed** (013) | Fits 512 MB; nothing downloads at startup; deploys only after CI passes | Free plan sleeps and starts slowly (minutes at 0.1 CPU); the image is large |
 
 ## 5. What is not proven yet
@@ -269,6 +270,11 @@ SDK raises a `TypeError`, not an API error), which is now handled.
 One JSON line per request: request id, latency, tokens, cost, fallback kind and reason. Questions
 are logged because real questions are how the eval grows, but any run of six or more digits
 (account, card, phone numbers) is replaced with `[number]`. Client IPs are not logged.
+
+**The page uses the bank's colours. Isn't that a problem?**
+It could be mistaken for an official NCBA tool, so it uses the colours of the bank's published
+guide but no logo, says "Independent project · not affiliated with NCBA" at the top, and a test
+fails if that notice is moved down or the page title names NCBA.
 
 **How is the front end secured?**
 Text from the server is inserted as text, never as HTML, so a reply cannot inject a script; a test
