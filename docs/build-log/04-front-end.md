@@ -145,6 +145,110 @@ and visible focus rings, but it has not been tried with a screen reader.
   deploys the page. `WEB_DIR` is found relative to the source tree; the Docker image must keep
   `web/` beside `src/`.
 
+## Revision: a modern look in NCBA's colours
+
+2026-12-20, branch `ui-ncba-refresh`, after the owner asked for a polished, modern page in NCBA's
+branding colours.
+
+**In plain words.** The page was redesigned to look like a finished product: a dark header in the
+bank's colours with a clear headline, a large question box, and answers in cards. Amounts in an
+answer are highlighted, and opening a source now shows the guide's lines as a table with the rows
+that hold the answer's figures marked, so a reader can see the check at a glance. While a question
+is being answered the page shows a loading card, and if it takes long it explains that the free
+server may be waking up. The page still says at the top that it is an independent project.
+
+**What changed:**
+
+- **Palette from the guide itself.** Measured from the PDF: sky blue `#39b3e2`, charcoal
+  `#382f2d`, warm grey `#625856`, plus a deeper blue `#0b6f99` for links. Contrast measured for every
+  text pairing; all pass WCAG AA (white on the brand blue fails at 2.4:1, so buttons use charcoal
+  text, 5.4:1).
+- **Layout:** a charcoal hero with the headline and edition; the question card overlapping it,
+  with a search-style field that grows as you type; popular questions as chips; a "How it works"
+  row; a two-column footer. Inline SVG icons, no icon font, no web font (the page policy allows
+  only the site's own files).
+- **Answers:** amounts bold and underlined in the brand blue; a "Checked against the guide" badge
+  (true for every answer the API returns, since unchecked answers become fallbacks).
+- **Sources as tables:** chunk text (`column: value` rows) is parsed into a table; rows whose cells
+  hold a figure from the answer are tinted with a blue bar and the figure is bold. Wide account
+  grids scroll sideways with a hint. Text that doesn't parse falls back to the raw lines.
+- **Waiting:** a skeleton card; after 8 seconds "Still checking the guide…", after 20 seconds a note
+  that an idle free service takes a few minutes to wake (build log 05).
+- **Fallbacks and errors** as cards with an icon: amber for "not covered", red for errors.
+- **Independence:** "Independent project · not affiliated with NCBA" in the header and the
+  footer; no NCBA logo; a new test checks the notice sits above the main content and that the
+  page title does not name NCBA (DECISIONS 014).
+
+**How it was checked.** Headless Chrome against the app with a fake Claude client, at 1280 px and
+390 px: home, answer with source table, wide account grid, phone, not covered, slow answer (the
+waking-up note), blank question. No console errors or policy violations. The screenshots found
+four things, all fixed: a headline that left one word on its own line, a legend swatch that read as
+a bracket, the textarea's resize handle looking out of place, and amounts wrapping on phones. A
+fifth finding was in the scratch fake, not the page: it chose its canned reply by searching the
+whole prompt, including retrieved chunks, so a "personal loan" question got an account answer.
+
+`make check`: 139 passed (133 before, plus the independence test, three caching tests, the font
+file and the card links).
+
+![The redesigned page with an answer and its source table](../images/web-answer.png)
+
+The screenshot comes from the scratch app with a fake Claude client; the answer's figures and the
+table are the guide's.
+
+**Typography, second pass** (the owner asked whether the typography was the best it could be).
+It wasn't: the stylesheet named Inter first, but Inter was neither loaded nor installed, so each
+device used its own default (Noto Sans on the owner's Linux machine, Segoe UI on Windows, San
+Francisco on a Mac). The PDF's fonts, listed with PyMuPDF, are Averta (regular, bold, semibold
+italic, black), a paid typeface. Changes:
+
+- **Figtree**, an open geometric sans close to Averta, self-hosted: `web/fonts/figtree-latin-wght.woff2`
+  (20 KB, variable weights 300–900, Latin subset, from Fontsource's packaging of Google Fonts) and
+  its licence, `web/fonts/Figtree-OFL.txt`. Preloaded in the page head; `font-display: swap` so
+  text shows at once in a fallback font. Confirmed in the browser with `document.fonts`: Figtree
+  300–900 loaded, and the body's computed font is Figtree.
+- **Base size 17px**: Figtree's lowercase is smaller than Noto Sans's at the same size, so 16px
+  looked small in the help text and tables.
+- **Fewer small-capital labels.** "Answer", "Popular questions" and "How it works" are now
+  normal-case headings ("How it works" a real section heading); small capitals stay for the
+  eyebrow, the brand and table headers, so they no longer compete.
+
+**"How it works" cards, third pass** (the owner shared a screenshot of product cards on NCBA's
+website and asked for cards like them). The pattern was reused, not the content: NCBA's icons and
+wording stay theirs. Each card now has a centred line icon (drawn for this page) in the brand
+blue, a large title, centred body text, a link with a chevron, a very light blue background, a soft
+shadow and a light blue bar along the bottom edge; the section has a large centred heading. Every
+link goes somewhere real: "Ask a question" scrolls to the question box and puts the cursor in it;
+"Open the guide" opens NCBA's official PDF (the address pinned in `data/source.json`); "How it is
+checked" opens the explainer on GitHub. External links open in a new tab with `noopener
+noreferrer`, and screen readers hear "(opens in a new tab)". The link blue is `#0b7aa9`, the
+brightest blue that passes contrast on the card background (4.6:1); NCBA's own sky blue would be
+2.3:1. A test checks the three link targets. Checked in the browser at both widths: the "Ask a
+question" link focuses the box, and two long link labels that wrapped (leaving their chevrons on a
+line of their own) were shortened.
+
+**Found after the owner's first look.** The owner reported the page looked "very weird" on
+localhost. The server was serving the new files correctly (checked in a fresh browser), so the
+browser was mixing them with cached old ones: the server sent no `Cache-Control`, so the browser
+guessed a lifetime from `Last-Modified` and kept yesterday's `style.css` and `app.js` beside the new
+`index.html`. New markup with old styles matches no class names. Fixed by sending
+`Cache-Control: no-cache` on every response, so the browser rechecks each file on every load; an
+unchanged file is a 304 with no body. Three tests cover it. After a deploy, every visitor gets the
+new files together. (Immediate fix for an open tab: a hard refresh, Ctrl+Shift+R.)
+
+**Learnings.**
+
+1. **Test in a browser that has seen the old version.** Every headless check started with an
+   empty cache, which is exactly the case where caching bugs can't show.
+2. **Take brand colours from the source, then measure contrast.** The brand blue is a fill colour;
+   as text on white it fails accessibility. One script settled which pairings are usable.
+3. **Show the evidence, don't just claim it.** Highlighting the matching rows turns "checked
+   against the guide" from a badge into something a reader can see.
+4. **A font stack can lie.** The first name in `font-family` means nothing unless the font is
+   installed or loaded; check what the browser actually renders (`document.fonts`, or the
+   computed style), not what the stylesheet asks for.
+5. **A fake's shortcuts can look like a page bug.** Keying canned replies on the whole prompt gave
+   the wrong answer for one question; key fakes on exactly what the real system keys on.
+
 ## Questions you could be asked
 
 Short answers; the [explainer](../explainer.md) has more.
@@ -168,3 +272,21 @@ Each question is a paid Claude call. An example fills the box, so nothing is spe
 **How did you test the page without JavaScript tests?**
 
 By driving headless Chrome through every state (answer, source, not covered, unverified, rate limit, blank question, service down, phone width) against the real server and a copy using the fake Claude client. It found a spacing bug and a missing favicon that every test had passed.
+
+**Why use the bank's colours on an independent project?**
+
+The owner wanted the page to feel like part of the bank's world, since it answers questions about
+the bank's guide. The risk is people mistaking it for an official NCBA service, so the page uses no
+logo, says it is independent at the top, and a test keeps that notice in place.
+
+**How does a reader see that an answer was checked?**
+
+The answer's amounts are highlighted, and opening a source shows the guide's lines as a table with
+the rows holding those amounts marked. The badge says "checked"; the table shows it.
+
+**Why that font?**
+
+NCBA's guide is set in Averta, which is a paid font, and using the bank's exact typeface would make
+the page look even more official. Figtree is a free, open-licence font with a similar geometric,
+friendly shape. It is served by the site itself, so every device shows the same font and nothing
+loads from another website.

@@ -5,65 +5,155 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tariff guide assistant</title>
   <meta name="description" content="Ask about the fees and charges in NCBA Bank Kenya's published tariff guide. Every answer cites the guide.">
+  <meta name="theme-color" content="#382f2d">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/figtree-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <h1>Tariff guide assistant</h1>
-      <p class="lede">Ask about the fees and charges in NCBA Bank Kenya's published tariff guide.
-        Every answer cites the part of the guide it came from.</p>
-      <p class="edition" id="edition">Loading the guide's edition…</p>
+  <a class="skip-link" href="#question">Skip to the question</a>
+
+  <header class="hero">
+    <div class="wrap topbar">
+      <a class="brand" href="/" aria-label="Tariff guide assistant, home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" class="brand-mark-bg"/>
+          <path d="M9 11h14M9 16h10M9 21h7" class="brand-mark-lines"/>
+          <circle cx="23" cy="21" r="3" class="brand-mark-dot"/>
+        </svg>
+        <span class="brand-name">Tariff guide <strong>assistant</strong></span>
+      </a>
+      <p class="independence">Independent project · not affiliated with NCBA</p>
+    </div>
+
+    <div class="wrap hero-body">
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span id="edition">NCBA Bank Kenya tariff guide</span>
+      </p>
+      <h1>Ask about any NCBA fee.<br><span class="accent">Get the exact figure, with its source.</span></h1>
+      <p class="lede">Answers come straight from NCBA Bank Kenya's published tariff guide. Every amount is
+        checked against the line it came from, and if the guide doesn't cover your question, you'll be told.</p>
     </div>
   </header>
 
-  <main class="wrap">
-    <form id="ask-form" class="ask" novalidate>
-      <label for="question" class="ask-label">Your question</label>
-      <textarea id="question" name="question" rows="3" maxlength="500" required
-        aria-describedby="question-help question-count"
-        placeholder="For example: how much is the annual rental for a large locker?"></textarea>
-      <div class="ask-meta">
-        <span id="question-help">Press Enter to ask, Shift+Enter for a new line.</span>
-        <span id="question-count" class="count">0 / 500</span>
-      </div>
-      <div class="ask-actions">
-        <button type="submit" id="ask-button">Ask</button>
-      </div>
-    </form>
+  <main class="wrap main">
+    <section class="ask-card" aria-label="Ask a question">
+      <form id="ask-form" class="ask" novalidate>
+        <label for="question" class="ask-label">What would you like to know?</label>
+        <div class="ask-field">
+          <svg class="ask-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <textarea id="question" name="question" rows="2" maxlength="500" required
+            aria-describedby="question-help question-count"
+            placeholder="For example: how much is the annual rental for a large locker?"></textarea>
+          <button type="submit" id="ask-button" class="ask-button">
+            <span class="ask-button-text">Ask</span>
+            <svg class="ask-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="ask-meta">
+          <span id="question-help">Press Enter to ask · Shift+Enter for a new line</span>
+          <span id="question-count" class="count">0 / 500</span>
+        </div>
+      </form>
 
-    <section class="examples" aria-labelledby="examples-title">
-      <h2 id="examples-title">Try one of these</h2>
-      <ul>
-        <li><button type="button" class="example">How much is the annual rental for a large safe deposit locker?</button></li>
-        <li><button type="button" class="example">What do I pay for a new cheque book with 100 leaves?</button></li>
-        <li><button type="button" class="example">How much does it cost to receive money sent from another country?</button></li>
-        <li><button type="button" class="example">What is the late payment fee on a credit card?</button></li>
-      </ul>
+      <div class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title" class="examples-title">Popular questions</h2>
+        <ul class="examples-list">
+          <li><button type="button" class="example">How much is the annual rental for a large safe deposit locker?</button></li>
+          <li><button type="button" class="example">What do I pay for a new cheque book with 100 leaves?</button></li>
+          <li><button type="button" class="example">How much does it cost to receive money sent from another country?</button></li>
+          <li><button type="button" class="example">What is the late payment fee on a credit card?</button></li>
+        </ul>
+      </div>
     </section>
 
     <section id="result" class="result" aria-live="polite" aria-busy="false"></section>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="how-title">How it works</h2>
+      <ol class="how-steps">
+        <li class="how-step">
+          <svg class="how-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 9h21a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H17l-7 6v-6H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z"/>
+            <path d="M15.5 15.5a3 3 0 1 1 4.3 2.7c-.9.4-1.3 1.1-1.3 2v.3"/><path d="M18.5 23.6v.1"/>
+            <path d="M36 17h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2v6l-7-6h-9a3 3 0 0 1-3-3v-1"/>
+          </svg>
+          <h3>Ask in your own words</h3>
+          <p>No need to know the guide's terms. "Cash machine" works as well as "ATM".</p>
+          <a class="how-link" href="#question">Ask a question
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        </li>
+        <li class="how-step">
+          <svg class="how-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M12 5h17l9 9v27a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
+            <path d="M29 5v9h9"/><path d="M16 22h16M16 28h16M16 34h10"/>
+          </svg>
+          <h3>Answered from the guide</h3>
+          <p>Every answer is drawn only from NCBA's published tariff guide, never from general knowledge.</p>
+          <a class="how-link" href="https://ncbagroup.com/wp-content/uploads/sites/2/2026/05/Final-Tariff-Guide-A3-Original-05.26.pdf"
+            rel="noopener noreferrer" target="_blank">Open the guide
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="visually-hidden">(PDF, opens in a new tab)</span></a>
+        </li>
+        <li class="how-step">
+          <svg class="how-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 5l15 5.5v11c0 9.5-6.4 17.4-15 20.5C15.4 38.9 9 31 9 21.5v-11z"/>
+            <path d="m17 23.5 5 5 9.5-10"/>
+          </svg>
+          <h3>Every figure checked</h3>
+          <p>Each amount must appear in the line of the guide it cites, or no answer is shown.</p>
+          <a class="how-link" href="https://github.com/MoigeMatino/tariff-rag/blob/main/docs/explainer.md"
+            rel="noopener noreferrer" target="_blank">How it is checked
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+        </li>
+      </ol>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <p>Answers come only from the published tariff guide and may be out of date or wrong.
-        Confirm any fee with NCBA before acting on it.</p>
-      <p>An independent portfolio project, not affiliated with or endorsed by NCBA.
-        <a href="/docs">API documentation</a></p>
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">Tariff guide <strong>assistant</strong></p>
+        <p>Answers come only from NCBA Bank Kenya's published tariff guide and may be out of date or
+          wrong. Always confirm a fee with NCBA before acting on it.</p>
+      </div>
+      <div>
+        <p>An independent portfolio project. It is not affiliated with, endorsed by or operated by
+          NCBA Bank Kenya.</p>
+        <p><a href="/docs">API documentation</a></p>
+      </div>
     </div>
   </footer>
 
   <template id="answer-template">
-    <article class="answer">
-      <h2 class="answer-title">Answer</h2>
+    <article class="card answer">
+      <header class="card-head">
+        <h2 class="card-title">Answer</h2>
+        <span class="badge badge-checked">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>
+          Checked against the guide
+        </span>
+      </header>
       <p class="answer-text"></p>
       <div class="sources">
-        <h3>Sources in the guide</h3>
-        <p class="sources-help">Select a source to see the text the answer was checked against.</p>
+        <h3 class="sources-title">Sources in the guide</h3>
+        <p class="sources-help">Open a source to see the lines the answer was checked against.</p>
         <ul class="citations"></ul>
+      </div>
+    </article>
+  </template>
+
+  <template id="pending-template">
+    <article class="card pending" aria-label="Checking the guide">
+      <header class="card-head">
+        <span class="spinner" aria-hidden="true"></span>
+        <h2 class="card-title pending-status">Checking the guide…</h2>
+      </header>
+      <div class="skeleton" aria-hidden="true">
+        <span class="skeleton-line"></span>
+        <span class="skeleton-line"></span>
+        <span class="skeleton-line short"></span>
       </div>
     </article>
   </template>

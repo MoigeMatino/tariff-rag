@@ -261,6 +261,10 @@ def create_app(
         response = await call_next(request)
         if not request.url.path.startswith(DOCS_PATHS):
             response.headers.update(SECURITY_HEADERS)
+        # The page and its files must be checked for a newer version on every load (an unchanged
+        # file costs a 304). Without this, browsers guess a lifetime from Last-Modified and can
+        # pair a new index.html with yesterday's style.css and app.js after a deploy.
+        response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     @app.get("/health", response_model=HealthOut)

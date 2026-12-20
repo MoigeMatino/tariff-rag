@@ -205,9 +205,10 @@ its first run (below) and passed after the fix, in 49 seconds with the build cac
 
 ## Open items
 
-- **Owner:** choose the Render plan. Free costs nothing but the first visitor after 15 idle
-  minutes waits about 4 minutes (Render's wake-up plus 3 minutes of startup), and each question
-  spends about 6 seconds embedding. Starter, $7 a month, stays awake and embeds in 0.3 seconds.
+- **Decided (owner, 2026-12-20): the free plan.** The first visitor after 15 idle minutes waits
+  about 4 minutes and each question spends about 6 seconds embedding; the web page now explains
+  the wait when an answer is slow. Moving to Starter ($7 a month) later is one line in
+  `render.yaml`.
 - **Owner:** the first-time setup in the [runbook](../runbook.md): a dedicated API key with a spend
   limit, a Render account, the blueprint, the key as a Render secret.
 - **After the first deploy:** `make smoke URL=... ARGS=--ask`, the forwarded-address check in the

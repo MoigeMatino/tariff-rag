@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tariff_rag.answering import Answerer
-from tariff_rag.api import RateLimiter, Settings, SpendGuard, create_app, mask_numbers
+from tariff_rag.api import ROOT, RateLimiter, Settings, SpendGuard, create_app, mask_numbers
 from tariff_rag.chunking import chunk_transcript
 from tariff_rag.retrieval import BM25Retriever
 from tariff_rag.transcript import load_transcript
@@ -204,7 +204,14 @@ def test_root_serves_the_web_page_with_security_headers():
     assert claude.calls == 0
 
 
-@pytest.mark.parametrize(("path", "kind"), [("/app.js", "javascript"), ("/style.css", "text/css")])
+@pytest.mark.parametrize(
+    ("path", "kind"),
+    [
+        ("/app.js", "javascript"),
+        ("/style.css", "text/css"),
+        ("/fonts/figtree-latin-wght.woff2", "font/woff2"),  # served here: the page loads no CDN
+    ],
+)
 def test_page_assets_are_served(path, kind):
     client, _ = make_client()
     r = client.get(path)
@@ -281,3 +288,34 @@ def test_without_a_proxy_forwarded_headers_are_ignored():
     client, _ = make_client(settings=Settings(requests_per_minute=1))
     assert ask_from(client, "41.90.1.1") == 200
     assert ask_from(client, "41.90.2.2") == 429  # same TestClient address either way
+
+
+def test_page_says_it_is_independent_of_the_bank():
+    # The page uses NCBA's colours (DECISIONS 014), so it must say near the top, not only in the
+    # footer, that it is not an NCBA service.
+    client, _ = make_client()
+    page = client.get("/").text
+    notice = page.index("not affiliated with NCBA")
+    assert notice < page.index("<main")
+    assert "ncba" not in page.lower().split("<title>")[1].split("</title>")[0]
+
+
+@pytest.mark.parametrize("path", ["/", "/app.js", "/style.css"])
+def test_page_files_are_revalidated_on_every_load(path):
+    # Otherwise a browser can mix a new page with old cached styles and script after a deploy.
+    client, _ = make_client()
+    first = client.get(path)
+    assert first.headers["cache-control"] == "no-cache"
+    again = client.get(path, headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304  # unchanged files cost almost nothing to recheck
+
+
+def test_how_it_works_links_go_somewhere_real():
+    # Each card ends in a link: to the question box, the guide's official copy, and the write-up.
+    client, _ = make_client()
+    page = client.get("/").text
+    source = json.loads((ROOT / "data" / "source.json").read_text())
+    assert 'class="how-link" href="#question"' in page
+    assert 'id="question"' in page
+    assert f'href="{source["download_url"]}"' in page
+    assert "docs/explainer.md" in page
