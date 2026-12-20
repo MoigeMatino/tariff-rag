@@ -19,6 +19,9 @@
   --sky-deep: #0b6f99;     /* blue for text and links on white (5.6:1) */
   --sky-tint: #eaf6fb;
   --sky-glow: rgba(57, 179, 226, 0.18);
+  --link-bright: #0b7aa9;  /* brightest blue that passes AA as text on --card-tint (4.6:1) */
+  --card-tint: #f5fbfe;
+  --card-bar: #b8e6f7;
   --charcoal: #382f2d;     /* headings, header and footer */
   --charcoal-deep: #241e1c;
   --text: #625856;         /* body text on white (6.9:1) */
@@ -465,39 +468,98 @@ textarea::placeholder { color: #9a908e; }
 }
 .skeleton-line.short { width: 55%; }
 
-/* ---------- How it works ---------- */
+/* ---------- How it works ----------
+   Centred cards: a line icon, a large title, centred text, a link with a chevron, and a light
+   blue bar along the bottom edge. */
 
-.how { margin-top: 3rem; }
-.section-title {
-  font-size: 1.4rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+.how { margin-top: 4.5rem; }
+.how-title {
+  text-align: center;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--charcoal);
-  margin-bottom: 1rem;
+  margin-bottom: 2.25rem;
 }
-.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
 .how-step {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.2rem;
-  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--card-tint);
+  border-radius: 6px;
+  border-bottom: 6px solid var(--card-bar);
+  box-shadow: 0 10px 30px rgba(56, 47, 45, 0.09);
+  padding: 2rem 1.6rem 1.6rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.how-step:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(56, 47, 45, 0.13); }
 .how-icon {
-  width: 40px;
-  height: 40px;
-  padding: 9px;
-  border-radius: 12px;
-  background: var(--sky-tint);
-  stroke: var(--sky-deep);
+  width: 56px;
+  height: 56px;
   fill: none;
-  stroke-width: 2;
+  stroke: var(--sky);
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  margin-bottom: 0.8rem;
+  margin-bottom: 1.1rem;
 }
-.how-step h3 { font-size: 1rem; margin-bottom: 0.3rem; }
-.how-step p { margin: 0; font-size: 0.9rem; }
+.how-step h3 {
+  text-wrap: balance;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.how-step p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.97rem;
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--charcoal);
+}
+.how-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--link-bright);
+  text-decoration: none;
+}
+.how-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+.how-link:hover { color: var(--sky-deep); text-decoration: underline; }
+.how-link:hover svg { transform: translateX(3px); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 /* ---------- Footer ---------- */
 

@@ -401,7 +401,7 @@ Page accuracy is not reported: with a one-page guide it would always be 100%.
   kind and error, and security headers.
 - A Docker image that fits Render's 512 MB instances, with the chunk vectors precomputed, a
   Render blueprint, `make smoke` and a runbook.
-- 133 tests, and CI running lint and tests and building and smoke-testing the image. The answering and API tests use a fake Claude client;
+- 139 tests, and CI running lint and tests and building and smoke-testing the image. The answering and API tests use a fake Claude client;
   no test calls Claude.
 
 **Not built yet** (milestones in the [build log](docs/build-log/README.md))

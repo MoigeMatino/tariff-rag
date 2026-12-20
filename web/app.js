@@ -342,5 +342,15 @@ document.querySelectorAll(".example").forEach((example) => {
   });
 });
 
+// Links to #question (the skip link, "Ask a question") put the cursor in the box, not just
+// scroll to it.
+document.querySelectorAll('a[href="#question"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus({ preventScroll: true });
+  });
+});
+
 updateCount();
 loadEdition();

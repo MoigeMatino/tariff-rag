@@ -187,8 +187,8 @@ a bracket, the textarea's resize handle looking out of place, and amounts wrappi
 fifth finding was in the scratch fake, not the page: it chose its canned reply by searching the
 whole prompt, including retrieved chunks, so a "personal loan" question got an account answer.
 
-`make check`: 138 passed (133 before, plus the independence test, three caching tests and the
-font file).
+`make check`: 139 passed (133 before, plus the independence test, three caching tests, the font
+file and the card links).
 
 ![The redesigned page with an answer and its source table](../images/web-answer.png)
 
@@ -212,13 +212,27 @@ italic, black), a paid typeface. Changes:
   normal-case headings ("How it works" a real section heading); small capitals stay for the
   eyebrow, the brand and table headers, so they no longer compete.
 
- The owner reported the page looked "very weird" on
+**"How it works" cards, third pass** (the owner shared a screenshot of product cards on NCBA's
+website and asked for cards like them). The pattern was reused, not the content: NCBA's icons and
+wording stay theirs. Each card now has a centred line icon (drawn for this page) in the brand
+blue, a large title, centred body text, a link with a chevron, a very light blue background, a soft
+shadow and a light blue bar along the bottom edge; the section has a large centred heading. Every
+link goes somewhere real: "Ask a question" scrolls to the question box and puts the cursor in it;
+"Open the guide" opens NCBA's official PDF (the address pinned in `data/source.json`); "How it is
+checked" opens the explainer on GitHub. External links open in a new tab with `noopener
+noreferrer`, and screen readers hear "(opens in a new tab)". The link blue is `#0b7aa9`, the
+brightest blue that passes contrast on the card background (4.6:1); NCBA's own sky blue would be
+2.3:1. A test checks the three link targets. Checked in the browser at both widths: the "Ask a
+question" link focuses the box, and two long link labels that wrapped (leaving their chevrons on a
+line of their own) were shortened.
+
+**Found after the owner's first look.** The owner reported the page looked "very weird" on
 localhost. The server was serving the new files correctly (checked in a fresh browser), so the
 browser was mixing them with cached old ones: the server sent no `Cache-Control`, so the browser
 guessed a lifetime from `Last-Modified` and kept yesterday's `style.css` and `app.js` beside the new
 `index.html`. New markup with old styles matches no class names. Fixed by sending
 `Cache-Control: no-cache` on every response, so the browser rechecks each file on every load; an
-unchanged file is a 304 with no body. Two tests cover it. After a deploy, every visitor gets the
+unchanged file is a 304 with no body. Three tests cover it. After a deploy, every visitor gets the
 new files together. (Immediate fix for an open tab: a hard refresh, Ctrl+Shift+R.)
 
 **Learnings.**

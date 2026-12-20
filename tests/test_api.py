@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tariff_rag.answering import Answerer
-from tariff_rag.api import RateLimiter, Settings, SpendGuard, create_app, mask_numbers
+from tariff_rag.api import ROOT, RateLimiter, Settings, SpendGuard, create_app, mask_numbers
 from tariff_rag.chunking import chunk_transcript
 from tariff_rag.retrieval import BM25Retriever
 from tariff_rag.transcript import load_transcript
@@ -308,3 +308,14 @@ def test_page_files_are_revalidated_on_every_load(path):
     assert first.headers["cache-control"] == "no-cache"
     again = client.get(path, headers={"If-None-Match": first.headers["etag"]})
     assert again.status_code == 304  # unchanged files cost almost nothing to recheck
+
+
+def test_how_it_works_links_go_somewhere_real():
+    # Each card ends in a link: to the question box, the guide's official copy, and the write-up.
+    client, _ = make_client()
+    page = client.get("/").text
+    source = json.loads((ROOT / "data" / "source.json").read_text())
+    assert 'class="how-link" href="#question"' in page
+    assert 'id="question"' in page
+    assert f'href="{source["download_url"]}"' in page
+    assert "docs/explainer.md" in page
