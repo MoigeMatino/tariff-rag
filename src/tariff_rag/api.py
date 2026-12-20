@@ -184,6 +184,7 @@ class HealthOut(BaseModel):
     model: str
     retriever: str
     claude_key: bool  # whether a Claude credential is set up; never the credential itself
+    hosted: bool  # behind a hosting proxy (Render), not a local copy
 
 
 def has_claude_credentials(client) -> bool:
@@ -210,6 +211,7 @@ def make_claude_client(
     return client, has_claude_credentials(client)
 
 
+HOSTED_NO_KEY_DETAIL = "The answering service isn't set up yet. Please try again later."
 NO_KEY_DETAIL = (
     "No Claude API key is set up for this copy of the assistant. Bring your own key: run "
     "`make setup` in the project folder, then restart `make serve`."
@@ -308,6 +310,7 @@ def create_app(
             model=answerer.model,
             retriever=answerer.retriever.name,
             claude_key=claude_key,
+            hosted=settings.behind_proxy,
         )
 
     @app.get("/chunks/{chunk_id}", response_model=ChunkOut)
@@ -347,7 +350,12 @@ def create_app(
             # Someone running it locally before `make setup`: say how to fix it, spend nothing.
             log_ask(request_id, body.question, started, 503, error="no api key")
             return JSONResponse(
-                {"detail": NO_KEY_DETAIL, "code": "no_api_key"},
+                {
+                    # A visitor to the hosted site can't run `make setup`; only the owner can fix
+                    # it, and the startup log and `make smoke` tell them.
+                    "detail": HOSTED_NO_KEY_DETAIL if settings.behind_proxy else NO_KEY_DETAIL,
+                    "code": "no_api_key",
+                },
                 status_code=503,
                 headers={"X-Request-ID": request_id},
             )
@@ -414,7 +422,10 @@ def create_default_app() -> FastAPI:
         retriever = VectorRetriever(chunks, embedder)
     client, claude_key = make_claude_client()
     if not claude_key:
-        log.warning("no Claude API key found: run `make setup` (bring your own key)")
+        log.warning(
+            "no Claude API key found: run `make setup` locally (bring your own key), or set the "
+            "ANTHROPIC_API_KEY secret in the host's environment and redeploy"
+        )
     answerer = Answerer(retriever, client, edition=source["edition"])
     return create_app(
         answerer, chunks, source["edition"], Settings.from_env(), claude_key=claude_key

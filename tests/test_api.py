@@ -72,6 +72,7 @@ def test_health_reports_what_is_loaded_without_calling_claude():
         "model": "claude-opus-5-5",
         "retriever": "bm25",
         "claude_key": True,
+        "hosted": False,
     }
     assert claude.calls == 0
 
@@ -387,3 +388,13 @@ def test_page_has_the_bring_your_own_key_panel_hidden_by_default():
     page = client.get("/").text
     assert '<aside id="byok" class="byok" aria-labelledby="byok-title" hidden>' in page
     assert "make setup" in page
+
+
+def test_hosted_without_a_key_does_not_tell_visitors_to_run_make_setup():
+    client, claude = make_client(settings=Settings(behind_proxy=True), claude_key=False)
+    health = client.get("/health").json()
+    assert health["hosted"] is True and health["claude_key"] is False
+    r = client.post("/ask", json={"question": "How much is a large locker?"})
+    assert r.status_code == 503 and r.json()["code"] == "no_api_key"
+    assert "make setup" not in r.json()["detail"]
+    assert claude.calls == 0
