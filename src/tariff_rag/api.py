@@ -332,6 +332,7 @@ def create_default_app() -> FastAPI:
 
     from tariff_rag.chunking import chunk_transcript
     from tariff_rag.embeddings import FastEmbedder
+    from tariff_rag.index import index_exists, load_index
     from tariff_rag.retrieval import VectorRetriever
     from tariff_rag.transcript import load_transcript
 
@@ -339,6 +340,14 @@ def create_default_app() -> FastAPI:
     load_dotenv(ROOT / ".env")  # sets ANTHROPIC_API_KEY if .env has it; never logged
     source = json.loads((ROOT / "data" / "source.json").read_text())
     chunks = chunk_transcript(load_transcript())
-    retriever = VectorRetriever(chunks, FastEmbedder())
+    embedder = FastEmbedder()
+    if index_exists():
+        # Built by `make index` or the Docker build. A stale index stops startup (StaleIndexError):
+        # serving old vectors would quietly send the wrong chunks to Claude.
+        retriever = VectorRetriever(chunks, embedder, load_index(chunks, embedder.name))
+        log.info("loaded the precomputed index")
+    else:
+        log.info("no precomputed index; embedding %d chunks at startup", len(chunks))
+        retriever = VectorRetriever(chunks, embedder)
     answerer = Answerer(retriever, anthropic.Anthropic(), edition=source["edition"])
     return create_app(answerer, chunks, source["edition"], Settings.from_env())

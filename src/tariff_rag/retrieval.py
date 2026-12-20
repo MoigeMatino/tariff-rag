@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+import numpy as np
 from rank_bm25 import BM25Okapi
 
 from tariff_rag.chunking import Chunk
@@ -75,7 +76,10 @@ class VectorRetriever:
     one matrix-vector product per query is fast and needs no vector database.
     """
 
-    def __init__(self, chunks: Sequence[Chunk], embedder: Embedder):
+    def __init__(
+        self, chunks: Sequence[Chunk], embedder: Embedder, vectors: np.ndarray | None = None
+    ):
+        """`vectors`: precomputed chunk embeddings (see index.py); computed here when omitted."""
         self.chunks = list(chunks)
         self.embedder = embedder
         self.name = f"vector: {embedder.name}"
@@ -86,7 +90,11 @@ class VectorRetriever:
             if too_long:
                 # The model would silently drop the end of these chunks, so refuse to index them.
                 raise ValueError(f"chunks longer than {embedder.max_tokens} tokens: {too_long}")
-        self._matrix = embedder.embed_documents([c.text for c in self.chunks])
+        if vectors is None:
+            vectors = embedder.embed_documents([c.text for c in self.chunks])
+        elif vectors.shape[0] != len(self.chunks):
+            raise ValueError(f"{vectors.shape[0]} vectors for {len(self.chunks)} chunks")
+        self._matrix = vectors
 
     def search(self, query: str, k: int = 3) -> list[Hit]:
         if not query.strip():
