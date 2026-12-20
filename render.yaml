@@ -1,0 +1,21 @@
+# Render Blueprint for tariff-rag (build log 05, runbook in docs/runbook.md).
+# Render reads this file when the repository is connected as a Blueprint. Changing it in git
+# changes the service; settings made only in the dashboard are not recorded anywhere.
+services:
+  - type: web
+    name: tariff-rag
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free            # 0.1 CPU, 512 MB, sleeps after 15 idle minutes; "starter" stays awake
+    region: frankfurt     # closest Render region to Kenya; cannot be changed after creation
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass   # deploy a new commit on main only after CI passes
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false       # a secret: Render asks for it in the dashboard; never in git
+      - key: TARIFF_DAILY_BUDGET_USD
+        value: "2.00"
+      - key: TARIFF_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: TARIFF_BEHIND_PROXY
+        value: "1"        # count requests by the address Render's proxy appends (api.client_ip)
