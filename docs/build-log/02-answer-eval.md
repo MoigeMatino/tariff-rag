@@ -188,9 +188,14 @@ make eval-answers                   # the real run, needs credentials
 
 - **For the owner:** set up credentials (`ant auth login`, or `ANTHROPIC_API_KEY` in `.env`), then
   run `make eval-answers`. The results will be copied verbatim into this entry and the README.
-- **For the owner:** decide on q09, c07, c08: split the shorthand values (for example
-  `["0.5%", "KES 2,000"]`), or keep them strict. Either way, the change is yours to make in
-  `eval/`; I will not edit it.
+- ~~**For the owner:** decide on q09, c07, c08.~~ **Done 2026-12-21 (owner).** The owner checked
+  the three keys against the guide (the fees were right) and split the shorthand values so the
+  wording of an answer no longer matters: q09 `["0.5%", "KES 2,000"]`, c07 `["5%", "100"]`, c08
+  `["6%", "KES. 200"]`, each now `"status": "reviewed"`. The owner made the edit in `eval/`;
+  Claude did not. A new test, `test_every_answer_key_passes_its_own_check`, fails if any key's own
+  `expected_answer` stops matching its `expected_values`. The report-writer test now uses its own
+  example of a broken key instead of the real q09. Known limit: c07's `"100"` has no currency
+  because the guide gives none, so an answer mentioning 100 for another reason would also match.
 - Confirm the end-to-end diagram ("From the guide to an answer") renders on GitHub.
 - The milestone 0 review of the transcript and eval keys is still pending.
 

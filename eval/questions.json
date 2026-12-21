@@ -110,12 +110,10 @@
       "type": "answerable",
       "question": "What is the opening commission on an import LC for a corporate customer?",
       "expected_answer": "0.5% per quarter, minimum KES 2,000.",
-      "expected_values": [
-        "0.5% p.q min KES 2,000"
-      ],
+      "expected_values": ["0.5%", "KES 2,000"],
       "expected_section": "import-lcs",
       "expected_page": 1,
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "q10",
