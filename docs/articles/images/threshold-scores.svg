@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Figtree, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<rect width="960" height="420" fill="#ffffff"/>
+<text x="32.0" y="44.0" font-size="21" fill="#191919" text-anchor="start" font-weight="700">A similarity cutoff can&#x27;t separate answerable from unanswerable questions</text>
+<text x="32.0" y="70.0" font-size="15" fill="#666666" text-anchor="start" font-weight="400">Score of the best-matching chunk for each test question (bge-small-en-v1.5, cosine similarity)</text>
+<line x1="190.0" y1="120" x2="190.0" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.55</text>
+<line x1="311.7" y1="120" x2="311.7" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="311.7" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.60</text>
+<line x1="433.3" y1="120" x2="433.3" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="433.3" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.65</text>
+<line x1="555.0" y1="120" x2="555.0" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="555.0" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.70</text>
+<line x1="676.7" y1="120" x2="676.7" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="676.7" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.75</text>
+<line x1="798.3" y1="120" x2="798.3" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="798.3" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.80</text>
+<line x1="920.0" y1="120" x2="920.0" y2="345" stroke="#e6e6e6" stroke-width="1"/>
+<text x="920.0" y="368.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.85</text>
+<text x="555.0" y="396.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">Similarity of the best match (higher means closer)</text>
+<text x="172.0" y="172.0" font-size="15" fill="#191919" text-anchor="end" font-weight="600">Answerable</text>
+<text x="172.0" y="191.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">25 questions</text>
+<text x="172.0" y="297.0" font-size="15" fill="#191919" text-anchor="end" font-weight="600">Not in the guide</text>
+<text x="172.0" y="316.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">5 questions</text>
+<line x1="631.3" y1="110" x2="631.3" y2="345" stroke="#191919" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="634.3" y="97" width="200" height="38" fill="#ffffff"/>
+<text x="639.3" y="112.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Cutoff at 0.731 rejects all 5</text>
+<text x="639.3" y="128.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">and 16 of 25 real questions</text>
+<circle cx="250.0" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="414.2" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="422.6" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="423.0" cy="192.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="437.1" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="447.1" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="498.8" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="522.2" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="529.4" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="555.0" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="573.1" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="577.0" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="603.6" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="608.7" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="616.4" cy="192.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="621.9" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="635.3" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="652.3" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="700.4" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="716.4" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="737.4" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="789.9" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="840.9" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="865.4" cy="175.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="868.0" cy="158.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="368.4" cy="300.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="462.1" cy="300.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="508.5" cy="300.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="522.5" cy="283.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="631.3" cy="300.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="250.0" y="213.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Break a fixed deposit early? 0.575</text>
+<text x="619.3" y="334.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Fixed deposit interest rate? 0.731</text>
+</svg>
