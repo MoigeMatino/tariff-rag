@@ -29,6 +29,8 @@ The transfer isn't the only example. From the same guide:
 | Take cash out with your debit card | NCBA's own ATM: KES 30 | Another bank's Visa ATM: KES 150 |
 | Send money abroad | Online or in the app: KES 1,950 | At the branch: KES 2,400 |
 
+![The same job, different prices: KES 100 vs 500 to send money to another bank, KES 30 vs 150 at the ATM, KES 1,950 vs 2,400 to send money abroad.](images/fee-pairs.png)
+
 That's one bank. Mobile money has its own fee tables, and so does every other bank. I'd expect the
 differences across all of them to be bigger still, but I haven't measured that yet, so I won't
 claim it.

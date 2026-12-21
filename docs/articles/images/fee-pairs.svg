@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="Figtree, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<rect width="1200" height="675" fill="#ffffff"/>
+<text x="64.0" y="78.0" font-size="36" fill="#191919" text-anchor="start" font-weight="700">The same job, different prices</text>
+<text x="64.0" y="114.0" font-size="20" fill="#666666" text-anchor="start" font-weight="400">Fees from NCBA Bank Kenya&#x27;s published tariff guide (NCBA TARIFF/05/26)</text>
+<rect x="64" y="140" width="16" height="16" rx="3" fill="#257de0"/>
+<text x="88.0" y="154.0" font-size="17" fill="#666666" text-anchor="start" font-weight="400">Cheaper way</text>
+<rect x="234" y="140" width="16" height="16" rx="3" fill="#f47230"/>
+<text x="258.0" y="154.0" font-size="17" fill="#666666" text-anchor="start" font-weight="400">Dearer way</text>
+<text x="64.0" y="215.0" font-size="23" fill="#191919" text-anchor="start" font-weight="700">Send KES 50,000 to another bank</text>
+<text x="1136.0" y="215.0" font-size="21" fill="#191919" text-anchor="end" font-weight="700">5× the fee</text>
+<path d="M330,233 h134.0 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-134.0 z" fill="#257de0"/>
+<text x="480.0" y="252.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 100</text>
+<text x="314.0" y="252.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">Pesalink in the app</text>
+<path d="M330,271 h686.0 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-686.0 z" fill="#f47230"/>
+<text x="1032.0" y="290.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 500</text>
+<text x="314.0" y="290.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">Pesalink at the branch</text>
+<line x1="64" y1="323" x2="1136" y2="323" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64.0" y="363.0" font-size="23" fill="#191919" text-anchor="start" font-weight="700">Take cash out with your debit card</text>
+<text x="1136.0" y="363.0" font-size="21" fill="#191919" text-anchor="end" font-weight="700">5× the fee</text>
+<path d="M330,381 h134.0 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-134.0 z" fill="#257de0"/>
+<text x="480.0" y="400.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 30</text>
+<text x="314.0" y="400.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">NCBA&#x27;s own ATM</text>
+<path d="M330,419 h686.0 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-686.0 z" fill="#f47230"/>
+<text x="1032.0" y="438.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 150</text>
+<text x="314.0" y="438.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">Another bank&#x27;s Visa ATM</text>
+<line x1="64" y1="471" x2="1136" y2="471" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64.0" y="511.0" font-size="23" fill="#191919" text-anchor="start" font-weight="700">Send money abroad</text>
+<text x="1136.0" y="511.0" font-size="21" fill="#191919" text-anchor="end" font-weight="700">KES 450 more</text>
+<path d="M330,529 h556.6 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-556.6 z" fill="#257de0"/>
+<text x="902.6" y="548.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 1,950</text>
+<text x="314.0" y="548.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">Online or in the app</text>
+<path d="M330,567 h686.0 a4,4 0 0 1 4,4 v18 a4,4 0 0 1 -4,4 h-686.0 z" fill="#f47230"/>
+<text x="1032.0" y="586.0" font-size="19" fill="#191919" text-anchor="start" font-weight="700">KES 2,400</text>
+<text x="314.0" y="586.0" font-size="17" fill="#191919" text-anchor="end" font-weight="400">At the branch</text>
+<text x="64.0" y="647.0" font-size="15" fill="#666666" text-anchor="start" font-weight="400">Bars compare the two ways within each row; each row has its own scale. github.com/MoigeMatino/tariff-rag</text>
+</svg>

@@ -5,8 +5,9 @@ way as article 02: dev.to first as the canonical copy, then Hashnode and Medium 
 links. Replace `<link>` with the dev.to URL, and the article 2 link inside the article with its
 dev.to URL.
 
-Suggested image: a screenshot of the table "The same job, different prices", or the web page
-answer screenshot (`docs/images/web-answer.png`).
+Image for the posts: `docs/articles/images/fee-pairs.png` (1200x675 at 2x, the size LinkedIn
+and X show in full). It's drawn by `uv run python scripts/article_fee_pairs_chart.py`, which looks
+up every fee in the guide's transcript, so no figure in it is typed by hand.
 
 ## LinkedIn post
 
