@@ -548,3 +548,6 @@ make smoke URL=http://localhost:8000   # check a running service; ARGS=--ask ask
 - [DECISIONS.md](DECISIONS.md): every design decision and the evidence behind it.
 - [Build log](docs/build-log/README.md): how the project was built, milestone by milestone.
 - [Runbook](docs/runbook.md): deploying, checking, rolling back and operating the service.
+- [Articles](docs/articles/): what building it taught me, written for readers with or without
+  an AI background. Article 2 is about teaching an AI to say "I don't know"; article 3 is about
+  making every bank fee in Kenya one question away.
