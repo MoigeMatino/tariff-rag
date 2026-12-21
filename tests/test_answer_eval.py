@@ -146,7 +146,7 @@ def test_the_report_writer_produces_markdown_and_json(tmp_path, monkeypatch):
         "model": "claude-opus-5-5",
         "effort": "low",
         "top_k": 8,
-        "inconsistent_keys": module.inconsistent_keys(),
+        "inconsistent_keys": ["q09"],
     }
     module.write_reports(runs, settings)
     md = (tmp_path / "r.md").read_text()
@@ -157,3 +157,14 @@ def test_the_report_writer_produces_markdown_and_json(tmp_path, monkeypatch):
         data["runs"][0]["results"][0]["answer"]["citations"][0]["section_id"]
         == "safe-deposit-locker"
     )
+
+
+def test_every_answer_key_passes_its_own_check():
+    # The owner split the shorthand values for q09, c07 and c08 (2026-12-21); a key whose own
+    # expected_answer fails its expected_values would score a correct answer as wrong.
+    spec = importlib.util.spec_from_file_location(
+        "eval_answers", ROOT / "scripts" / "eval_answers.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.inconsistent_keys() == []
