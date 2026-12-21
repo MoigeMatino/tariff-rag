@@ -114,12 +114,10 @@
         "Late payment"
       ],
       "expected_answer": "5%, minimum 100.",
-      "expected_values": [
-        "5% min 100"
-      ],
+      "expected_values": ["5%", "100"],
       "expected_section": "all-credit-cards",
       "expected_page": 1,
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "c08",
@@ -129,12 +127,10 @@
         "Cash Advance"
       ],
       "expected_answer": "6%, minimum KES. 200.",
-      "expected_values": [
-        "6% min KES. 200"
-      ],
+      "expected_values": ["6%", "KES. 200"],
       "expected_section": "all-credit-cards",
       "expected_page": 1,
-      "status": "draft"
+      "status": "reviewed"
     },
     {
       "id": "c09",
