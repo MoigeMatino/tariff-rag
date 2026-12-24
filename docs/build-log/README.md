@@ -52,4 +52,5 @@ git history.
 | 4 | [Front end](04-front-end.md) | done, merged in pull request #2; real-answer check pending credentials |
 | 5 | [Docker and deployment](05-deploy.md) | built; live deploy waits on Render account and API key |
 | 6 | [Bring your own key: local setup](06-bring-your-own-key.md) | built; live checks wait on the owner's personal key |
+| 6 | [08: Status after an outside review](08-status-after-review.md) | built; live checks wait on the owner's personal key |
 | 7 | Write-up and promotion | planned |

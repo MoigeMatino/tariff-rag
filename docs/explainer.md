@@ -314,7 +314,7 @@ fails if the code ever uses `innerHTML`. A Content-Security-Policy header allows
 script and styles.
 
 **How do you test without spending money?**
-A fake Claude client returns canned replies, so all 167 tests run offline in about two seconds.
+A fake Claude client returns canned replies, so all 169 tests run offline in about two seconds.
 Paid runs (`make ask`, `make eval-answers`) are separate commands with a dry run that prints the
 cost first.
 
