@@ -18,9 +18,10 @@ an automated evaluation.
 <sub>Screenshots from a test run with a stand-in for Claude; the figures and the table are the
 guide's. This is an independent project, not affiliated with NCBA.</sub>
 
-> **Status:** built and tested (167 tests; CI builds and smoke-tests the Docker image). Not live
-> yet, and the answer eval has not been run against Claude yet. See
-> [Status and roadmap](#status-and-roadmap).
+> **Status:** built and tested (169 tests; CI builds and smoke-tests the Docker image). Deployed
+> on Render at https://tariff-rag.onrender.com; live answers switch on once the production API key
+> is added (until then the page says the answering service isn't set up yet). The answer eval has
+> not been run against Claude yet. See [Status and roadmap](#status-and-roadmap).
 
 ## Contents
 
@@ -511,13 +512,13 @@ with a one-page guide it would always be 100%.
 | Transcript | the whole poster, 49 sections and 267 rows (draft until checked by the owner); `make extract`, `make extraction-report`, `make crosscheck` (all 202 amounts found) |
 | Retrieval | 55 chunks, each under 512 model tokens; BM25 and vector retrieval behind one interface; `make eval-retrieval`, including a check that a score threshold cannot catch fallback questions |
 | Answers | Claude Opus 5.5 with structured replies, citation and amount checks, recorded fallback reasons; `make ask`, `make eval-answers` |
-| Service | the API with input limits, rate limit, daily cap and masked logs; the web page; a Docker image within 512 MB; a Render blueprint; `make smoke`; a runbook |
-| Quality | 167 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
+| Service | the API with input limits, rate limit, daily cap and masked logs; the web page; a Docker image within 512 MB; a Render blueprint; `make smoke`; a runbook; deployed on Render (health check passing) |
+| Quality | 169 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
 
 **Not done yet** (milestones in the [build log](docs/build-log/README.md))
 
 - A live run of the answer eval (needs API credentials).
-- The live deployment (needs the owner's Render account and an API key).
+- Live answers on the deployed service (needs the production API key in Render).
 - Hybrid retrieval (merging BM25 and vector rankings).
 - Highlighting the cited region on an image of the poster (the API already returns it).
 
