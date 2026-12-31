@@ -1,4 +1,4 @@
-.PHONY: install setup lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers index serve smoke check
+.PHONY: install setup lint test verify-source inspect extract extraction-report crosscheck eval-retrieval ask eval-answers index serve smoke video check
 
 install:
 	uv sync
@@ -47,5 +47,12 @@ smoke:
 
 ask:
 	uv run python scripts/ask.py "$(Q)"
+
+# The demo video, GIF and poster into docs/demo/. Serves web/ on :8767 for the recording.
+# Needs Node 20.10+, google-chrome and ffmpeg (nothing from npm).
+video:
+	cd web && python3 -m http.server 8767 >/dev/null 2>&1 & pid=$$!; sleep 1; \
+	node --experimental-websocket scripts/record-video.mjs $(or $(URL),http://localhost:8767/?demo) docs/demo; \
+	status=$$?; kill $$pid; exit $$status
 
 check: lint test
