@@ -8,6 +8,12 @@ published tariff guide: an HTTP API and a web page, packaged as one Docker image
 amount in an answer is checked against the guide before it is shown, and the system is measured by
 an automated evaluation.
 
+[![A 40-second walk through the demo: a locker question answered with its figures checked against the guide's table, an RTGS question with two sources, and a car-loan question the guide doesn't cover](docs/demo/tariff-demo.gif)](docs/demo/tariff-demo.mp4)
+
+<sub>The demo at https://tariff-rag.onrender.com/?demo: real search and real checks, with
+scripted answers in place of Claude until the API key is added ([build log 09](docs/build-log/09-demo.md)).
+[Watch the MP4](docs/demo/tariff-demo.mp4).</sub>
+
 <table>
   <tr>
     <td width="76%" valign="top"><img src="docs/images/web-answer.png" alt="The web page on a laptop: a question about locker fees, the answer with KES 5,500 and KES 10,000 highlighted, and the guide's locker table with those rows marked"><br><sub>Desktop: the answer, and the guide's table with the matching rows marked.</sub></td>
@@ -18,9 +24,10 @@ an automated evaluation.
 <sub>Screenshots from a test run with a stand-in for Claude; the figures and the table are the
 guide's. This is an independent project, not affiliated with NCBA.</sub>
 
-> **Status:** built and tested (169 tests; CI builds and smoke-tests the Docker image). Deployed
+> **Status:** built and tested (175 tests; CI builds and smoke-tests the Docker image). Deployed
 > on Render at https://tariff-rag.onrender.com; live answers switch on once the production API key
-> is added (until then the page says the answering service isn't set up yet). The answer eval has
+> is added (until then the page says the answering service isn't set up yet). Meanwhile
+> [`/?demo`](https://tariff-rag.onrender.com/?demo) shows four recorded answers. The answer eval has
 > not been run against Claude yet. See [Status and roadmap](#status-and-roadmap).
 
 ## Contents
@@ -413,6 +420,10 @@ served by the API at `/`. No framework, no build step.
   rate limits, an unavailable service and invalid questions.
 - A note, when an answer is slow, that an idle free server takes a few minutes to wake.
 - On a local copy with no API key yet, a "Bring your own key" panel with the three steps.
+- With `/?demo`, four recorded answers and a note that says they're scripted
+  ([build log 09](docs/build-log/09-demo.md)). `scripts/record_demo.py` records them through the
+  real `/ask` route, search and checks, with a scripted stand-in for Claude; `make video` records
+  the walk-through into `docs/demo/`.
 
 **How it is built**
 
@@ -513,7 +524,7 @@ with a one-page guide it would always be 100%.
 | Retrieval | 55 chunks, each under 512 model tokens; BM25 and vector retrieval behind one interface; `make eval-retrieval`, including a check that a score threshold cannot catch fallback questions |
 | Answers | Claude Opus 5.5 with structured replies, citation and amount checks, recorded fallback reasons; `make ask`, `make eval-answers` |
 | Service | the API with input limits, rate limit, daily cap and masked logs; the web page; a Docker image within 512 MB; a Render blueprint; `make smoke`; a runbook; deployed on Render (health check passing) |
-| Quality | 169 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
+| Quality | 175 tests (a fake Claude client, so no test calls Claude); CI runs lint and tests and builds and smoke-tests the image |
 
 **Not done yet** (milestones in the [build log](docs/build-log/README.md))
 
