@@ -219,6 +219,31 @@ function sourceTable(parsed, answerFigures) {
 // bring-your-own-key steps are only for local copies.
 let hosted = false;
 
+// Demo mode (/?demo): answers recorded by scripts/record_demo.py, read from web/demo/ instead of
+// the API. The search and the checks were real when they were recorded; the answers were
+// scripted, and the page says so. Everything below the three calls runs exactly as it does live.
+const DEMO = new URLSearchParams(location.search).has("demo");
+const demoFiles = {};
+async function demoFile(name) {
+  if (!demoFiles[name]) demoFiles[name] = fetch(`demo/${name}.json`).then((r) => r.json());
+  return demoFiles[name];
+}
+function demoResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+}
+async function call(path, options) {
+  if (!DEMO) return fetch(path, options);
+  if (path === "/health") return demoResponse({ ...(await demoFile("health")), hosted: true });
+  if (path.startsWith("/chunks/")) {
+    const chunk = (await demoFile("chunks"))[decodeURIComponent(path.slice(8))];
+    return chunk ? demoResponse(chunk) : demoResponse({ detail: "Not found" }, 404);
+  }
+  const question = JSON.parse(options.body).question;
+  const answer = (await demoFile("answers"))[question];
+  await new Promise((done) => setTimeout(done, 900)); // long enough to see it working
+  return answer ? demoResponse(answer) : demoResponse({ code: "demo_only" }, 503);
+}
+
 // Bring your own key: someone running the project locally has not set up a Claude API key yet.
 function showByok() {
   document.getElementById("byok").hidden = false;
@@ -226,7 +251,7 @@ function showByok() {
 
 async function loadEdition() {
   try {
-    const r = await fetch("/health");
+    const r = await call("/health");
     if (!r.ok) throw new Error(String(r.status));
     const health = await r.json();
     edition.textContent = `Tariff guide · edition ${health.edition}`;
@@ -247,7 +272,7 @@ async function toggleSource(citation, toggle, panel, answerFigures) {
   try {
     let chunk = chunkCache.get(citation.chunk_id);
     if (!chunk) {
-      const r = await fetch(`/chunks/${encodeURIComponent(citation.chunk_id)}`);
+      const r = await call(`/chunks/${encodeURIComponent(citation.chunk_id)}`);
       if (!r.ok) throw new Error(String(r.status));
       chunk = await r.json();
       chunkCache.set(citation.chunk_id, chunk);
@@ -308,7 +333,7 @@ async function ask(question) {
   setBusy(true);
   showPending();
   try {
-    const r = await fetch("/ask", {
+    const r = await call("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
@@ -322,6 +347,10 @@ async function ask(question) {
       showMessage("error", "clock", "Too many questions", `Please wait and try again ${when}.`);
     } else if (r.status === 422) {
       showMessage("error", "edit", "Check your question", `Questions must be 1 to ${MAX_CHARS} characters.`);
+    } else if (DEMO && r.status === 503) {
+      showMessage("fallback", "key", "The demo has four answers",
+        "This demo replays recorded answers, so pick one of the questions below the box. " +
+        "Live answers from Claude come once the API key is set up.");
     } else if (r.status === 503 && !hosted && (await errorCode(r)) === "no_api_key") {
       showByok();
       showMessage("fallback", "key", "Bring your own key first",
@@ -378,5 +407,25 @@ document.querySelectorAll('a[href="#question"]').forEach((link) => {
   });
 });
 
+// In the demo, the popular questions are the ones recorded.
+async function startDemo() {
+  document.getElementById("demo-note").hidden = false;
+  const list = document.querySelector(".examples-list");
+  const questions = Object.keys(await demoFile("answers"));
+  list.replaceChildren(...questions.map((q) => {
+    const item = el("li");
+    const example = el("button", "example", q);
+    example.type = "button";
+    example.addEventListener("click", () => {
+      input.value = q;
+      updateCount();
+      input.focus();
+    });
+    item.append(example);
+    return item;
+  }));
+}
+
 updateCount();
 loadEdition();
+if (DEMO) startDemo();

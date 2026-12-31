@@ -314,7 +314,7 @@ fails if the code ever uses `innerHTML`. A Content-Security-Policy header allows
 script and styles.
 
 **How do you test without spending money?**
-A fake Claude client returns canned replies, so all 169 tests run offline in about two seconds.
+A fake Claude client returns canned replies, so all 175 tests run offline in about two seconds.
 Paid runs (`make ask`, `make eval-answers`) are separate commands with a dry run that prints the
 cost first.
 
@@ -324,6 +324,12 @@ Redis. For more banks: one transcript and one eval set per guide, chosen per req
 upload flow that drafts the transcript and a person to review it.
 
 ### About deployment
+
+**The live site can't answer yet. How do people see it work?**
+`/?demo` replays four answers recorded through the real `/ask` route: the real search chose the
+excerpts and the real checks read each reply. Only Claude's reply was scripted, from the guide's
+text, and the page says so. A test fails if the guide changes under the recording (build log 09,
+DECISIONS 016).
 
 **How is it deployed?**
 One Docker image with the API, the web page, the embedding model and the precomputed chunk

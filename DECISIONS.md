@@ -361,3 +361,24 @@ Someone who clones the project needs their own Claude API key. Before this, they
 Rejected: sending visitors' keys to our server with each request (it works, but asks a stranger to
 trust us with a secret; the browser-direct design avoids the need); a key field on the hosted page
 by default (friction for the people the demo is for).
+
+## 016. A demo with scripted answers, labelled as scripted, until the API key is added
+
+Date: 2026-12-31. Build log: [09](docs/build-log/09-demo.md).
+
+The hosted page can't answer until the production API key is added, so a visitor (or a recruiter
+following the portfolio link) saw nothing working.
+
+- **`/?demo` replays four recorded answers.** `scripts/record_demo.py` sends each question through
+  the app's own `/ask` route: the real vector search picks the excerpts and the real checks read
+  the reply. Only Claude's reply is scripted, written from the guide's text. A scripted reply that
+  cited an excerpt it wasn't sent, or quoted a figure not in what it cites, would become the
+  fallback, and the recorder stops if that happens.
+- **The page says so.** A note above the question box: the search and the checks are real; the
+  answers were scripted. Other questions get "the demo has four answers", not a fake answer.
+- **A test keeps it honest over time:** every recorded excerpt must still match the guide word for
+  word, and every amount in an answer must appear in what it cites.
+
+Rejected: presenting scripted answers as Claude's (dishonest, and the project's point is
+answers you can trust); waiting for billing before showing anything; generating answers with a
+template from the table (it would show a different system from the one that runs live).

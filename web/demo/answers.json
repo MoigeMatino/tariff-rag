@@ -1,0 +1,53 @@
+{
+  "How much is a large safe deposit locker per year?": {
+    "request_id": "demo",
+    "answer": "A large locker is KES. 5,500 a year. Each visit to the locker is KES. 200.",
+    "fallback": false,
+    "fallback_kind": null,
+    "citations": [
+      {
+        "chunk_id": "safe-deposit-locker-01",
+        "section_id": "safe-deposit-locker",
+        "label": "Page 1, Safe Deposit Locker"
+      }
+    ]
+  },
+  "What does a cheque book cost?": {
+    "request_id": "demo",
+    "answer": "It depends on the size: KES. 600 for 30 leaves, KES. 675 for 50 leaves and KES. 1,350 for 100 leaves.",
+    "fallback": false,
+    "fallback_kind": null,
+    "citations": [
+      {
+        "chunk_id": "cheque-book-01",
+        "section_id": "cheque-book",
+        "label": "Page 1, Cheque Book"
+      }
+    ]
+  },
+  "What does an RTGS transfer cost?": {
+    "request_id": "demo",
+    "answer": "Sending one manually costs KES. 500. Receiving an RTGS transfer is free.",
+    "fallback": false,
+    "fallback_kind": null,
+    "citations": [
+      {
+        "chunk_id": "fund-transfers-outgoing-01",
+        "section_id": "fund-transfers-outgoing",
+        "label": "Page 1, Fund Transfers Outgoing"
+      },
+      {
+        "chunk_id": "funds-transfer-incoming-01",
+        "section_id": "funds-transfer-incoming",
+        "label": "Page 1, Funds Transfer Incoming"
+      }
+    ]
+  },
+  "What is the interest rate on a car loan?": {
+    "request_id": "demo",
+    "answer": "The tariff guide does not cover this.",
+    "fallback": true,
+    "fallback_kind": "not_covered",
+    "citations": []
+  }
+}
