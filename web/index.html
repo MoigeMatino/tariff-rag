@@ -40,6 +40,10 @@
 
   <main class="wrap main">
     <section class="ask-card" aria-label="Ask a question">
+      <!-- Shown with /?demo only. -->
+      <p id="demo-note" class="demo-note" hidden><strong>Demo.</strong> The search and the checks
+        are real; the answers were scripted from the guide's own text, because live answers from
+        Claude wait on an API key. Pick one of the questions below.</p>
       <!-- Shown only when the server has no Claude API key: someone running it locally before
            `make setup`. The hosted service always has a key, so visitors never see this. -->
       <aside id="byok" class="byok" aria-labelledby="byok-title" hidden>

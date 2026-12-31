@@ -471,6 +471,16 @@ textarea::placeholder { color: #9a908e; }
 /* ---------- Bring your own key ----------
    Shown only when the server has no Claude API key (a local copy before `make setup`). */
 
+.demo-note {
+  margin: 0 0 1.2rem;
+  padding: 0.8rem 1.1rem;
+  background: var(--sky-tint);
+  border: 1px solid var(--card-bar);
+  border-left: 4px solid var(--sky);
+  border-radius: 10px;
+  font-size: 0.93rem;
+}
+
 .byok {
   display: flex;
   gap: 1rem;
