@@ -1,0 +1,58 @@
+{
+  "cheque-book-01": {
+    "id": "cheque-book-01",
+    "section_id": "cheque-book",
+    "section_title": "Cheque Book",
+    "page": 1,
+    "region": [
+      44.7,
+      467.7,
+      313.8,
+      581.5
+    ],
+    "citation": "Page 1, Cheque Book",
+    "text": "Section: Cheque Book\nColumns: Service | Charge\nService: Counter Cheque: Customers only | Charge: KES. 315\nService: Small (30 Leaves) | Charge: KES. 600\nService: Small (50 Leaves) | Charge: KES. 675\nService: Large (100 leaves) | Charge: KES. 1,350\nService: Retrieve old cheques/ withdrawal slips/Deposit slips | Charge: KES. 775\nService: Specially printed cheque books | Charge: Refer to Bank\nService: Stop payments - Cheque book Series | Charge: KES. 1,000\nService: Stop payments per Cheque | Charge: KES. 283\nService: Third Party Cheque encashment | Charge: KES. 400"
+  },
+  "fund-transfers-outgoing-01": {
+    "id": "fund-transfers-outgoing-01",
+    "section_id": "fund-transfers-outgoing",
+    "section_title": "Fund Transfers Outgoing",
+    "page": 1,
+    "region": [
+      399.9,
+      134.2,
+      641.9,
+      345.9
+    ],
+    "citation": "Page 1, Fund Transfers Outgoing",
+    "text": "Section: Fund Transfers Outgoing\nColumns: Service | Charge\nService: Correspondent Bank Charges | Charge: USD 15 - 30\nService: Manual EFT | Charge: KES. 500\nService: Manual Internal Transfer | Charge: KES. 300\nService: Manual International Transfer | Charge: KES. 2,400\nService: Manual KRA Payment | Charge: KES. 300\nService: Manual RTGS | Charge: KES. 500\nService: Manual Salary processing | Charge: KES. 500\nService: Non Banking Financial Institution | Charge: KES. 500\nService: Online Internal Transfer (Business) | Charge: KES. 90"
+  },
+  "funds-transfer-incoming-01": {
+    "id": "funds-transfer-incoming-01",
+    "section_id": "funds-transfer-incoming",
+    "section_title": "Funds Transfer Incoming",
+    "page": 1,
+    "region": [
+      399.4,
+      345.5,
+      629.7,
+      383.2
+    ],
+    "citation": "Page 1, Funds Transfer Incoming",
+    "text": "Section: Funds Transfer Incoming\nColumns: Service | Charge\nService: Incoming EFT and RTGS | Charge: Nil\nService: Incoming International Transfer | Charge: KES. 750"
+  },
+  "safe-deposit-locker-01": {
+    "id": "safe-deposit-locker-01",
+    "section_id": "safe-deposit-locker",
+    "section_title": "Safe Deposit Locker",
+    "page": 1,
+    "region": [
+      399.4,
+      983.7,
+      625.5,
+      1063.8
+    ],
+    "citation": "Page 1, Safe Deposit Locker",
+    "text": "Section: Safe Deposit Locker\nColumns: Service | Charge\nService: Access to safe deposit locker (per visit) | Charge: KES. 200\nService: Annual rental - Extra large locker | Charge: KES. 5,800\nService: Annual rental - Large locker | Charge: KES. 5,500\nService: Annual rental - medium locker | Charge: KES. 3,500\nService: Annual rental - Small locker | Charge: KES. 2,800\nService: Refundable deposit per locker | Charge: KES. 10,000"
+  }
+}
