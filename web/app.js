@@ -349,8 +349,7 @@ async function ask(question) {
       showMessage("error", "edit", "Check your question", `Questions must be 1 to ${MAX_CHARS} characters.`);
     } else if (DEMO && r.status === 503) {
       showMessage("fallback", "key", "The demo has four answers",
-        "This demo replays recorded answers, so pick one of the questions below the box. " +
-        "Live answers from Claude come once the API key is set up.");
+        "This demo replays recorded answers, so pick one of the questions below the box.");
     } else if (r.status === 503 && !hosted && (await errorCode(r)) === "no_api_key") {
       showByok();
       showMessage("fallback", "key", "Bring your own key first",
