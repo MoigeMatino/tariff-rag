@@ -54,4 +54,5 @@ git history.
 | 6 | [Bring your own key: local setup](06-bring-your-own-key.md) | built; live checks wait on the owner's personal key |
 | 7 | Write-up and promotion | planned |
 | 8 | [Status after an outside review](08-status-after-review.md) | done |
-| 9 | [A demo with scripted answers, and a video](09-demo.md) | in review |
+| 9 | [A demo with scripted answers, and a video](09-demo.md) | done |
+| 10 | [The demo stops mentioning the API key](10-demo-wording.md) | in review |
